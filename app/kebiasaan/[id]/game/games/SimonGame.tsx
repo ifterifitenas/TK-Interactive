@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sfx } from '@/lib/sfx';
+import GameStartOverlay from '@/components/GameStartOverlay';
+import GameResultOverlay from '@/components/GameResultOverlay';
 
 interface SimonGameProps {
   onComplete: () => void;
@@ -31,6 +33,7 @@ export default function SimonGame({ onComplete }: SimonGameProps) {
   const [activeBtn, setActiveBtn] = useState<number | null>(null);
   const [playerIdx, setPlayerIdx] = useState(0);
   const [flashMsg, setFlashMsg] = useState<string | null>(null);
+  const [startKey, setStartKey] = useState(0);
 
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -97,6 +100,11 @@ export default function SimonGame({ onComplete }: SimonGameProps) {
     setPlayerIdx(0);
     showSequence(seq);
   }, [showSequence]);
+
+  const handleRetry = () => {
+    setPhase('idle');
+    setStartKey((key) => key + 1);
+  };
 
   // Player taps a button
   const handleBtnClick = useCallback((idx: number) => {
@@ -168,83 +176,55 @@ export default function SimonGame({ onComplete }: SimonGameProps) {
 
   if (phase === 'done') {
     return (
-      <>
-        <style>{`
-          @keyframes sg-pop {
-            0% { transform: scale(0.5); opacity: 0; }
-            70% { transform: scale(1.1); }
-            100% { transform: scale(1); opacity: 1; }
-          }
-          .sg-done-card {
-            animation: sg-pop 0.5s ease forwards;
-          }
-        `}</style>
-        <div style={{
-          minHeight: '100vh',
-          background: 'rgba(160,120,80,.75)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontFamily: 'sans-serif',
-        }}>
-          <div className="sg-done-card" style={{
-            background: '#fff8ec',
-            borderRadius: '24px',
-            padding: '40px 32px',
-            textAlign: 'center',
-            border: '3px solid #c8a870',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.25)',
-            maxWidth: '340px',
-            width: '90%',
-          }}>
-            <div style={{ fontSize: '3rem', marginBottom: '8px' }}>🎉</div>
-            <h2 style={{ color: '#a07850', fontSize: '1.6rem', margin: '0 0 8px' }}>Selesai!</h2>
-            <p style={{ color: '#7a5a34', marginBottom: '20px' }}>Kamu sudah mahir bermasyarakat!</p>
-            <div style={{
-              background: '#fce9b0',
-              borderRadius: '16px',
-              padding: '16px 24px',
-              marginBottom: '24px',
-            }}>
-              <div style={{ fontSize: '0.9rem', color: '#7a5a34', marginBottom: '4px' }}>Skor Akhir</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#a07850' }}>{score}</div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <button
-                onClick={handleStart}
-                style={{
-                  background: '#fff',
-                  color: '#7a5a34',
-                  border: '2px solid #a07850',
-                  borderRadius: '14px',
-                  padding: '14px 48px',
-                  fontSize: '1.1rem',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                }}
-              >
-                Coba Lagi
-              </button>
-              <button
-                onClick={onComplete}
-                style={{
-                  background: '#a07850',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '14px',
-                  padding: '14px 48px',
-                  fontSize: '1.1rem',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(160,120,80,0.35)',
-                }}
-              >
-                Lanjut →
-              </button>
-            </div>
-          </div>
+      <GameResultOverlay label={lives <= 0 ? 'Permainan urutan warna gagal' : 'Permainan urutan warna selesai'}>
+        <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>{lives <= 0 ? '💔' : '🎉'}</div>
+        <h2 style={{ color: '#5a3200', fontSize: '1.6rem', margin: '0 0 8px', fontWeight: 900 }}>
+          {lives <= 0 ? 'Nyawa Habis' : 'Selesai!'}
+        </h2>
+        <p style={{ color: '#7a5500', margin: '0 0 20px' }}>
+          {lives <= 0 ? 'Jangan menyerah, coba lagi!' : 'Kamu sudah mahir bermasyarakat!'}
+        </p>
+        <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', marginBottom: 24 }}>
+          <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Akhir</div>
+          <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{score}</div>
         </div>
-      </>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button
+            onClick={handleRetry}
+            style={{
+              width: '100%',
+              background: '#fff',
+              color: '#5a3200',
+              border: 'none',
+              borderRadius: 14,
+              padding: '14px 0',
+              fontSize: '1.1rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 4px 14px rgba(140,94,60,0.25)',
+            }}
+          >
+            Coba Lagi
+          </button>
+          <button
+            onClick={onComplete}
+            style={{
+              width: '100%',
+              background: '#ffc83d',
+              color: '#5a3200',
+              border: 'none',
+              borderRadius: 14,
+              padding: '14px 0',
+              fontSize: '1.1rem',
+              fontWeight: 800,
+              cursor: 'pointer',
+              boxShadow: '0 4px 14px rgba(255,200,61,0.5)',
+            }}
+          >
+            Lanjut →
+          </button>
+        </div>
+      </GameResultOverlay>
     );
   }
 
@@ -435,22 +415,13 @@ export default function SimonGame({ onComplete }: SimonGameProps) {
 
         {/* Start / showing indicator */}
         {phase === 'idle' && (
-          <button
-            onClick={handleStart}
-            style={{
-              background: '#a07850',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '14px',
-              padding: '14px 48px',
-              fontSize: '1.1rem',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              boxShadow: '0 4px 12px rgba(160,120,80,0.35)',
-            }}
-          >
-            Mulai
-          </button>
+          <GameStartOverlay
+            key={startKey}
+            icon="🟦🟨🟥🟩"
+            title="Ingat Urutan Warna"
+            instructions="Perhatikan urutan warna yang menyala, lalu tekan lingkaran dengan urutan yang sama. Setiap level menambah satu warna. Jawaban yang salah mengurangi satu nyawa; kamu punya 3 nyawa."
+            onStart={handleStart}
+          />
         )}
 
         {phase === 'showing' && (

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { sfx } from '@/lib/sfx';
+import GameStartOverlay from '@/components/GameStartOverlay';
+import GameResultOverlay from '@/components/GameResultOverlay';
 
 interface FoodSortGameProps {
   onComplete: () => void;
@@ -28,10 +30,12 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
   const [feedback, setFeedback] = useState('Pilih makanan, lalu masukkan ke kelompoknya.');
   const [finished, setFinished] = useState(false);
   const [notification, setNotification] = useState('');
+  const [started, setStarted] = useState(false);
+  const [startKey, setStartKey] = useState(0);
   const sortedCount = INITIAL_FOODS.length - foods.length;
 
   const sortFood = (type: FoodType) => {
-    if (selectedId === null || finished) return;
+    if (!started || selectedId === null || finished) return;
     const food = foods.find((item) => item.id === selectedId);
     if (!food) return;
 
@@ -57,6 +61,8 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
     setFeedback('Pilih makanan, lalu masukkan ke kelompoknya.');
     setNotification('');
     setFinished(false);
+    setStarted(false);
+    setStartKey((key) => key + 1);
   };
 
   useEffect(() => {
@@ -89,14 +95,15 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
           {foods.map((food) => (
             <button
               key={food.id}
-              onClick={() => setSelectedId(food.id)}
+              onClick={() => started && setSelectedId(food.id)}
+              disabled={!started}
               style={{
                 minHeight: 120,
                 border: selectedId === food.id ? '4px solid #a07850' : '3px solid #c8a870',
                 borderRadius: 18,
                 background: selectedId === food.id ? '#fff1d2' : '#fff8ec',
                 color: '#5a4630',
-                cursor: 'pointer',
+                cursor: started ? 'pointer' : 'default',
                 boxShadow: selectedId === food.id ? '0 5px 0 #7a5a34' : '0 3px 0 rgba(160,120,80,.2)',
                 transform: selectedId === food.id ? 'translateY(-5px) scale(1.03)' : 'none',
                 transition: 'transform .15s, box-shadow .15s, background .15s',
@@ -109,11 +116,11 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 6 }}>
-          <button onClick={() => sortFood('fruit')} style={{ minHeight: 150, border: '4px solid #e67e22', borderRadius: 24, background: 'linear-gradient(145deg, #fff8e8, #ffdca7)', color: '#9a4f0b', fontSize: 22, fontWeight: 800, cursor: 'pointer', boxShadow: '0 6px 0 #c66d22', transition: 'transform .15s' }}>
+          <button onClick={() => sortFood('fruit')} disabled={!started} style={{ minHeight: 150, border: '4px solid #e67e22', borderRadius: 24, background: 'linear-gradient(145deg, #fff8e8, #ffdca7)', color: '#9a4f0b', fontSize: 22, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: '0 6px 0 #c66d22', transition: 'transform .15s' }}>
             <span style={{ display: 'block', fontSize: 46 }}>🍎🍌</span>
             Buah-buahan
           </button>
-          <button onClick={() => sortFood('veggie')} style={{ minHeight: 150, border: '4px solid #4caf50', borderRadius: 24, background: 'linear-gradient(145deg, #f4fff0, #bce8ae)', color: '#28752d', fontSize: 22, fontWeight: 800, cursor: 'pointer', boxShadow: '0 6px 0 #36843c', transition: 'transform .15s' }}>
+          <button onClick={() => sortFood('veggie')} disabled={!started} style={{ minHeight: 150, border: '4px solid #4caf50', borderRadius: 24, background: 'linear-gradient(145deg, #f4fff0, #bce8ae)', color: '#28752d', fontSize: 22, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: '0 6px 0 #36843c', transition: 'transform .15s' }}>
             <span style={{ display: 'block', fontSize: 46 }}>🥦🥕</span>
             Sayur-sayuran
           </button>
@@ -126,17 +133,30 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
         )}
 
         {finished && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(160,120,80,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(3px)' }}>
-            <div style={{ background: '#fff8ec', borderRadius: 20, padding: '36px 48px', textAlign: 'center', boxShadow: '0 8px 32px rgba(0,0,0,.25)', maxWidth: 360, width: 'calc(100% - 32px)', boxSizing: 'border-box' }}>
-              <div style={{ fontSize: 48 }}>🎉</div>
-              <h2 style={{ color: '#a07850', margin: '12px 0 6px', fontSize: 28, fontWeight: 800 }}>Selesai!</h2>
-              <p style={{ color: '#7a5a34', marginBottom: 20 }}>Semua makanan sudah terpisah!<br />Skor akhir: <strong>{score}</strong></p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button onClick={reset} style={{ padding: '12px 28px', borderRadius: 12, border: '2px solid #a07850', background: '#fff', color: '#7a5a34', fontWeight: 800, cursor: 'pointer' }}>Coba Lagi</button>
-                <button onClick={onComplete} style={{ padding: '12px 28px', borderRadius: 12, border: 0, background: '#a07850', color: '#fff', fontWeight: 800, cursor: 'pointer', boxShadow: '0 3px 10px rgba(160,120,80,.4)' }}>Lanjut</button>
-              </div>
+          <GameResultOverlay label="Permainan sortir makanan selesai">
+            <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>🎉</div>
+            <h2 style={{ margin: '0 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>Selesai!</h2>
+            <p style={{ margin: '0 0 20px', color: '#7a5500' }}>
+              Semua makanan sudah terpisah!
+            </p>
+            <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', marginBottom: 24 }}>
+              <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Akhir</div>
+              <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{score}</div>
             </div>
-          </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button onClick={reset} style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 0, background: '#fff', color: '#5a3200', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(140,94,60,0.25)' }}>Coba Lagi</button>
+              <button onClick={onComplete} style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 0, background: '#ffc83d', color: '#5a3200', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(255,200,61,0.5)' }}>Lanjut →</button>
+            </div>
+          </GameResultOverlay>
+        )}
+        {!started && (
+          <GameStartOverlay
+            key={startKey}
+            icon="🥗🍎"
+            title="Sortir Makanan Sehat"
+            instructions="Pilih satu makanan, lalu masukkan ke kelompok buah-buahan atau sayur-sayuran yang sesuai. Jawaban benar mendapat 10 poin, sedangkan jawaban salah mengurangi 5 poin. Sortir semua makanan untuk menang."
+            onStart={() => setStarted(true)}
+          />
         )}
       </div>
     </div>

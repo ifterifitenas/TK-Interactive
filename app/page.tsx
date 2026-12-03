@@ -10,10 +10,7 @@ export default function Home() {
     <>
       <main className="home-screen">
         <div className="home-art" aria-hidden>
-          <picture>
-            <source media="(max-width: 600px)" srcSet="/hero-portrait.png" />
-            <img src="/hero-landscape.png" alt="" />
-          </picture>
+          <img src="/background-7kaih.jpg" alt="" />
           <div className="home-light" />
         </div>
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { sfx } from "@/lib/sfx";
+import GameStartOverlay from "@/components/GameStartOverlay";
+import GameResultOverlay from "@/components/GameResultOverlay";
 
 interface WordGameProps {
   onComplete: () => void;
@@ -38,6 +40,7 @@ export default function WordGame({ onComplete }: WordGameProps) {
   const [feedback, setFeedback] = useState({ 1: "", 2: "" });
   const [finished, setFinished] = useState(false);
   const finishedRef = useRef(false);
+  const [startKey, setStartKey] = useState(0);
 
   useEffect(() => {
     setRound(createRandomRound());
@@ -72,7 +75,8 @@ export default function WordGame({ onComplete }: WordGameProps) {
     setAnswers({ 1: "", 2: "" });
     setFeedback({ 1: "", 2: "" });
     setFinished(false);
-    setStarted(true);
+    setStarted(false);
+    setStartKey((key) => key + 1);
   };
 
   const pressNumber = (player: 1 | 2, number: number) => {
@@ -122,41 +126,37 @@ export default function WordGame({ onComplete }: WordGameProps) {
           : "Pemain 2 Menang!";
 
     return (
-      <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(160,120,80,.75)", display: "flex", alignItems: "center", justifyContent: "center", backdropFilter: "blur(3px)" }}>
-        <div style={{ ...cardStyle, padding: "36px 32px", textAlign: "center", maxWidth: 420, width: "calc(100% - 32px)", boxSizing: "border-box" }}>
+      <GameResultOverlay label="Hasil Duel Hitung Buah">
           <div style={{ fontSize: 48 }}>🏆</div>
-          <h2 style={{ color: "#a07850", margin: "12px 0 6px", fontSize: 28, fontWeight: 800 }}>{winner}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "18px 0" }}>
-            <div style={{ background: "#e3eeff", borderRadius: 14, padding: 14 }}>
+          <h2 style={{ color: "#5a3200", margin: "12px 0 6px", fontSize: 26, fontWeight: 900 }}>{winner}</h2>
+          <p style={{ color: "#7a5500", margin: "0 0 16px" }}>Waktu permainan habis!</p>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, margin: "18px 0 24px" }}>
+            <div style={{ background: "#ffe08a", color: "#5a3200", borderRadius: 14, padding: 12 }}>
               <strong>Pemain 1</strong>
-              <div style={{ color: "#5579b8", fontSize: 30, fontWeight: 900 }}>{scores[1]}</div>
+              <div style={{ color: "#c43b00", fontSize: 30, fontWeight: 900 }}>{scores[1]}</div>
             </div>
-            <div style={{ background: "#fce9b0", borderRadius: 14, padding: 14 }}>
+            <div style={{ background: "#ffe08a", color: "#5a3200", borderRadius: 14, padding: 12 }}>
               <strong>Pemain 2</strong>
-              <div style={{ color: "#a07850", fontSize: 30, fontWeight: 900 }}>{scores[2]}</div>
+              <div style={{ color: "#c43b00", fontSize: 30, fontWeight: 900 }}>{scores[2]}</div>
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <button onClick={resetGame} style={{ padding: "12px 28px", borderRadius: 12, border: "2px solid #a07850", background: "#fff", color: "#7a5a34", fontWeight: 800, cursor: "pointer" }}>Main Lagi</button>
-            <button onClick={onComplete} style={{ padding: "12px 28px", borderRadius: 12, border: 0, background: "#a07850", color: "#fff", fontWeight: 800, cursor: "pointer", boxShadow: "0 3px 10px rgba(160,120,80,.4)" }}>Lanjut</button>
+            <button onClick={resetGame} style={{ padding: "13px 20px", borderRadius: 14, border: 0, background: "#fff", color: "#5a3200", fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 14px rgba(140,94,60,0.25)" }}>Main Lagi</button>
+            <button onClick={onComplete} style={{ padding: "13px 20px", borderRadius: 14, border: 0, background: "#ffc83d", color: "#5a3200", fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 14px rgba(255,200,61,0.5)" }}>Lanjut →</button>
           </div>
-        </div>
-      </div>
+      </GameResultOverlay>
     );
   }
 
   if (!started) {
     return (
-      <div style={{ minHeight: "100%", background: "linear-gradient(180deg, #f7f1df 0%, #fffaf0 58%, #edf7e8 100%)", padding: 16, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", color: "#5a4630" }}>
-        <div style={{ width: "min(100%, 760px)", margin: "0 auto" }}>
-          <div style={{ ...cardStyle, padding: "28px 20px", textAlign: "center" }}>
-            <div style={{ fontSize: 64 }}>🍎🍌🍊</div>
-            <h2 style={{ color: "#a07850", margin: "10px 0 6px", fontSize: 28 }}>Duel Hitung Buah</h2>
-            <p style={{ color: "#7a5a34", lineHeight: 1.5 }}>Dua pemain bermain bersamaan selama 1 menit. Hitung buah yang acak, masukkan jawaban, dan kumpulkan poin terbanyak.</p>
-            <button onClick={() => { setRound(createRandomRound()); setStarted(true); }} style={{ marginTop: 12, padding: "13px 34px", border: 0, borderRadius: 14, background: "#a07850", color: "#fff", fontSize: 17, fontWeight: 800, cursor: "pointer", boxShadow: "0 4px 10px rgba(160,120,80,.35)" }}>Mulai</button>
-          </div>
-        </div>
-      </div>
+      <GameStartOverlay
+        key={startKey}
+        icon="🍎🍌🍊"
+        title="Duel Hitung Buah"
+        instructions="Dua pemain bermain bersamaan selama 1 menit. Hitung jumlah buah yang tampil, masukkan jawaban lewat kalkulator masing-masing, lalu kumpulkan poin terbanyak."
+        onStart={() => setStarted(true)}
+      />
     );
   }
 

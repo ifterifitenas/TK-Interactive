@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sfx } from '@/lib/sfx';
+import GameStartOverlay from '@/components/GameStartOverlay';
+import GameResultOverlay from '@/components/GameResultOverlay';
 
 interface SleepGameProps {
   onComplete: () => void;
@@ -63,6 +65,8 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [isDone, setIsDone] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [startKey, setStartKey] = useState(0);
 
   // Drag state
   const [dragging, setDragging] = useState(false);
@@ -95,7 +99,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
 
   const handleResult = useCallback(
     (droppedRight: boolean) => {
-      if (!currentItem) return;
+      if (!started || !currentItem) return;
       let newLives = lives;
       let newScore = score;
       const isCorrect = currentItem.isGood === droppedRight;
@@ -130,7 +134,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
         setCurrentIndex(nextIndex);
       }
     },
-    [currentItem, lives, score, currentIndex, items.length, showFeedback]
+    [currentItem, lives, score, currentIndex, items.length, showFeedback, started]
   );
 
   const getClientXY = (e: MouseEvent | TouchEvent) => {
@@ -141,6 +145,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
   };
 
   const onDragStart = (clientX: number, clientY: number) => {
+    if (!started || isDone) return;
     setDragging(true);
     setDragPos({ x: clientX, y: clientY });
     setStartPos({ x: clientX, y: clientY });
@@ -222,6 +227,8 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
     setFeedback(null);
     setAnimateItem(false);
     setDropFeedback(null);
+    setStarted(false);
+    setStartKey((key) => key + 1);
   };
 
   return (
@@ -244,10 +251,6 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
         @keyframes moon-glow {
           0%, 100% { text-shadow: 0 0 10px #fffde7, 0 0 20px #fff9c4; }
           50% { text-shadow: 0 0 20px #fffde7, 0 0 40px #fff59d, 0 0 60px #fff176; }
-        }
-        @keyframes done-appear {
-          from { opacity: 0; transform: scale(0.7) translateY(30px); }
-          to { opacity: 1; transform: scale(1) translateY(0); }
         }
         .sleep-game-container {
           position: relative;
@@ -468,81 +471,6 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
         .sleep-drag-hint {
           display: none;
         }
-        .sleep-done-overlay {
-          position: fixed;
-          inset: 0;
-          background: rgba(160,120,80,0.75);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 1000;
-          backdrop-filter: blur(3px);
-        }
-        .sleep-done-card {
-          background: #fff8ec;
-          border: 3px solid #c8a870;
-          border-radius: 20px;
-          padding: 36px 32px;
-          text-align: center;
-          animation: done-appear 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
-          max-width: 360px;
-          width: calc(100% - 32px);
-          box-sizing: border-box;
-          box-shadow: 0 8px 32px rgba(0,0,0,.25);
-        }
-        .sleep-done-title {
-          font-size: 1.8rem;
-          font-weight: 800;
-          color: #a07850;
-          margin-bottom: 8px;
-        }
-        .sleep-done-score {
-          font-size: 3rem;
-          font-weight: 900;
-          color: #a07850;
-          margin: 12px 0;
-          background: #fce9b0;
-          border-radius: 14px;
-          padding: 14px;
-        }
-        .sleep-done-msg {
-          font-size: 1rem;
-          color: #7a5a34;
-          margin-bottom: 20px;
-          line-height: 1.4;
-        }
-        .sleep-done-btn {
-          width: 100%;
-          background: #a07850;
-          color: white;
-          border: none;
-          border-radius: 12px;
-          padding: 12px 32px;
-          font-size: 1.1rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: transform 0.1s, box-shadow 0.1s;
-          box-shadow: 0 4px 15px rgba(63,107,201,0.5);
-        }
-        .sleep-done-btn:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 6px 20px rgba(63,107,201,0.7);
-        }
-        .sleep-done-btn:active {
-          transform: translateY(0);
-        }
-        .sleep-retry-btn {
-          width: 100%;
-          margin: 0 0 10px;
-          background: #fff;
-          color: #7a5a34;
-          border: 2px solid #a07850;
-          border-radius: 12px;
-          padding: 10px 18px;
-          font-size: 1rem;
-          font-weight: 700;
-          cursor: pointer;
-        }
         .sleep-divider {
           width: 2px;
           height: 40px;
@@ -646,25 +574,48 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
 
         {/* Done overlay */}
         {isDone && (
-          <div className="sleep-done-overlay">
-            <div className="sleep-done-card">
-              <div className="sleep-done-title">🌙 Selesai!</div>
-              <div className="sleep-done-score">{score}</div>
-              <div className="sleep-done-msg">
-                {score >= 60
-                  ? '🌟 Luar biasa! Bima siap tidur nyenyak!'
-                  : score >= 30
-                  ? '😊 Lumayan! Bima sudah cukup siap tidur.'
-                  : '😴 Bima perlu belajar lagi untuk tidur lebih baik!'}
-              </div>
-              <button className="sleep-retry-btn" onClick={resetGame}>
+          <GameResultOverlay label={lives <= 0 ? 'Permainan Siap Tidur gagal' : 'Permainan Siap Tidur selesai'}>
+            <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>{lives <= 0 ? '💔' : '🌙'}</div>
+            <h2 style={{ margin: '0 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>
+              {lives <= 0 ? 'Nyawa Habis' : 'Selesai!'}
+            </h2>
+            <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', margin: '18px 0 20px' }}>
+              <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Akhir</div>
+              <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{score}</div>
+            </div>
+            <p style={{ margin: '0 0 24px', color: '#7a5500', lineHeight: 1.4 }}>
+              {lives <= 0
+                ? 'Nyawa habis. Coba lagi agar Bima siap tidur nyenyak!'
+                : score >= 60
+                ? '🌟 Luar biasa! Bima siap tidur nyenyak!'
+                : score >= 30
+                ? '😊 Lumayan! Bima sudah cukup siap tidur.'
+                : '😴 Bima perlu belajar lagi untuk tidur lebih baik!'}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <button
+                onClick={resetGame}
+                style={{ width: '100%', padding: '14px 0', background: '#fff', color: '#5a3200', border: 0, borderRadius: 14, fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(140,94,60,0.25)' }}
+              >
                 Coba Lagi
               </button>
-              <button className="sleep-done-btn" onClick={onComplete}>
+              <button
+                onClick={onComplete}
+                style={{ width: '100%', padding: '14px 0', background: '#ffc83d', color: '#5a3200', border: 0, borderRadius: 14, fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(255,200,61,0.5)' }}
+              >
                 Lanjut →
               </button>
             </div>
-          </div>
+          </GameResultOverlay>
+        )}
+        {!started && !isDone && (
+          <GameStartOverlay
+            key={startKey}
+            icon="🌙🛏️"
+            title="Siap Tidur"
+            instructions="Seret setiap benda ke zona yang sesuai: benda yang membantu tidur nyenyak ke kanan, “Siap Tidur”; benda yang mengganggu tidur ke kiri, “Ganggu Tidur”. Jawaban salah mengurangi satu nyawa. Selesaikan semua benda sebelum nyawa habis."
+            onStart={() => setStarted(true)}
+          />
         )}
       </div>
     </>

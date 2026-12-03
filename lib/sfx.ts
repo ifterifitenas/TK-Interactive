@@ -33,6 +33,10 @@ function tone(freq: number, at: number, dur: number, type: OscillatorType = "sin
 
 export const sfx = {
   tap: () => tone(660, 0, 0.08, "triangle", 0.1),
+  alarm: () => {
+    tone(880, 0, 0.12, "square", 0.08);
+    tone(660, 0.14, 0.12, "square", 0.08);
+  },
   button: (index: number) => {
     const frequencies = [392, 494, 587, 698];
     tone(frequencies[index] ?? 440, 0, 0.28, "triangle", 0.18);

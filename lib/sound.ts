@@ -20,3 +20,7 @@ export function setMuted(v: boolean) {
   } catch {}
   window.dispatchEvent(new CustomEvent("7kaih-muted-change", { detail: v }));
 }
+
+export function setVideoPlaying(playing: boolean) {
+  window.dispatchEvent(new CustomEvent("7kaih-video-playing", { detail: playing }));
+}

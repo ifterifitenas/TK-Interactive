@@ -6,6 +6,7 @@ import { isMuted } from "@/lib/sound";
 export default function BackgroundMusic() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
+  const videoPlayingRef = useRef(false);
 
   useEffect(() => {
     const audio = new Audio("/background.mp3");
@@ -15,7 +16,7 @@ export default function BackgroundMusic() {
     audioRef.current = audio;
 
     const play = () => {
-      if (isMuted() || startedRef.current) return;
+      if (isMuted() || videoPlayingRef.current || startedRef.current) return;
       void audio.play()
         .then(() => {
           startedRef.current = true;
@@ -28,16 +29,26 @@ export default function BackgroundMusic() {
         audio.pause();
         startedRef.current = false;
       } else {
-        void audio.play()
-          .then(() => {
-            startedRef.current = true;
-          })
-          .catch(() => {});
+        play();
+      }
+    };
+
+    const syncVideoPlayback = (playing: boolean) => {
+      videoPlayingRef.current = playing;
+      if (playing) {
+        audio.pause();
+        startedRef.current = false;
+      } else {
+        play();
       }
     };
 
     const onMutedChange = (event: Event) => {
       syncMute((event as CustomEvent<boolean>).detail);
+    };
+
+    const onVideoPlaybackChange = (event: Event) => {
+      syncVideoPlayback((event as CustomEvent<boolean>).detail);
     };
 
     const onFirstInteraction = () => {
@@ -48,6 +59,7 @@ export default function BackgroundMusic() {
 
     if (!isMuted()) play();
     window.addEventListener("7kaih-muted-change", onMutedChange);
+    window.addEventListener("7kaih-video-playing", onVideoPlaybackChange);
     window.addEventListener("pointerdown", onFirstInteraction);
     window.addEventListener("keydown", onFirstInteraction);
 
@@ -55,6 +67,7 @@ export default function BackgroundMusic() {
       audio.pause();
       audioRef.current = null;
       window.removeEventListener("7kaih-muted-change", onMutedChange);
+      window.removeEventListener("7kaih-video-playing", onVideoPlaybackChange);
       window.removeEventListener("pointerdown", onFirstInteraction);
       window.removeEventListener("keydown", onFirstInteraction);
     };

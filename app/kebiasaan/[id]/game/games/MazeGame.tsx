@@ -2,19 +2,21 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { sfx } from '@/lib/sfx';
+import GameStartOverlay from '@/components/GameStartOverlay';
+import GameResultOverlay from '@/components/GameResultOverlay';
 
 interface MazeGameProps {
   onComplete: () => void;
 }
 
-// 0=jalan, 1=dinding, 2=power-up, 3=rintangan, 9-12=tujuan agama
+// 0=jalan, 1=dinding, 2=power-up, 3=rintangan, 9-14=tujuan agama
 const INITIAL_MAZE: number[][] = [
-  [0, 0, 1, 0, 0, 0, 1],
+  [0, 0, 0, 0, 11, 0, 1],
   [1, 0, 1, 0, 1, 0, 1],
   [1, 0, 0, 2, 1, 0, 12],
-  [0, 1, 1, 0, 0, 1, 0],
+  [0, 0, 1, 0, 13, 1, 0],
   [10, 2, 0, 0, 1, 3, 0],
-  [1, 0, 1, 0, 0, 0, 1],
+  [1, 0, 1, 14, 0, 0, 1],
   [0, 0, 9, 3, 1, 0, 0],
 ];
 
@@ -24,12 +26,13 @@ const COLS = 7;
 type Position = { row: number; col: number };
 
 type Religion = {
-  id: 'islam' | 'kristen' | 'hindu';
+  id: 'islam' | 'kristen-protestan' | 'katolik' | 'hindu' | 'buddha' | 'konghucu';
   label: string;
   character: string;
   destination: string;
   destinationLabel: string;
   color: string;
+  goalCell: number;
 };
 
 type Player = {
@@ -40,16 +43,26 @@ type Player = {
 };
 
 const RELIGIONS: Religion[] = [
-  { id: 'islam', label: 'Islam', character: '🧕', destination: '🕌', destinationLabel: 'masjid', color: '#a07850' },
-  { id: 'kristen', label: 'Kristen', character: '👨', destination: '⛪', destinationLabel: 'gereja', color: '#5579b8' },
-  { id: 'hindu', label: 'Hindu', character: '🧒', destination: '🛕', destinationLabel: 'pura', color: '#b45d75' },
+  { id: 'islam', label: 'Islam', character: '🧕', destination: '🕌', destinationLabel: 'masjid', color: '#a07850', goalCell: 9 },
+  { id: 'kristen-protestan', label: 'Kristen Protestan', character: '👨‍🦱', destination: '⛪', destinationLabel: 'gereja Kristen Protestan', color: '#5579b8', goalCell: 10 },
+  { id: 'katolik', label: 'Katolik', character: '👩‍🦱', destination: '⛪', destinationLabel: 'gereja Katolik', color: '#7b61a8', goalCell: 11 },
+  { id: 'hindu', label: 'Hindu', character: '🧒', destination: '🛕', destinationLabel: 'pura', color: '#b45d75', goalCell: 12 },
+  { id: 'buddha', label: 'Buddha', character: '🧘', destination: '🏛️', destinationLabel: 'vihara', color: '#4c8b63', goalCell: 13 },
+  { id: 'konghucu', label: 'Konghucu', character: '🧑‍🦳', destination: '🏯', destinationLabel: 'klenteng', color: '#c77b32', goalCell: 14 },
 ];
 
 const START_POSITIONS: Position[] = [
   { row: 0, col: 0 },
   { row: 0, col: 3 },
   { row: 6, col: 0 },
+  { row: 0, col: 5 },
+  { row: 3, col: 0 },
+  { row: 6, col: 6 },
 ];
+
+function getGoalReligion(cell: number) {
+  return RELIGIONS.find((religion) => religion.goalCell === cell);
+}
 
 function createPlayers(): Player[] {
   return RELIGIONS.map((religion, index) => ({
@@ -78,19 +91,15 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
   const [lives, setLives] = useState(3);
   const [gameOver, setGameOver] = useState(false);
   const [notification, setNotification] = useState('');
+  const [startKey, setStartKey] = useState(0);
 
   const selectedIndex = RELIGIONS.findIndex((religion) => religion.id === selectedReligionId);
   const selectedPlayer = players[selectedIndex];
 
-  const getGoalCell = (religionId: Religion['id']) => {
-    if (religionId === 'islam') return 9;
-    if (religionId === 'kristen') return 10;
-    return 12;
-  };
-
   const loseLife = useCallback(() => {
     setShake(true);
     setTimeout(() => setShake(false), 500);
+    sfx.wrong();
     setLives((current) => {
       const next = Math.max(0, current - 1);
       if (next === 0) setGameOver(true);
@@ -100,6 +109,7 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
 
   const showWrongGoalNotification = useCallback((goalLabel: string) => {
     setNotification(`Ini bukan tempat ibadah ${goalLabel}. Pilih tujuan yang sesuai.`);
+    sfx.wrong();
   }, []);
 
   const move = useCallback(
@@ -134,9 +144,8 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
           history: [...steps.slice(-10), backedPosition],
         };
       } else {
-        const reachedOwnGoal = cell === getGoalCell(selectedPlayer.religion.id);
-        const isAnyGoal = cell >= 9 && cell <= 12;
-        if (isAnyGoal && !reachedOwnGoal) {
+        const reachedOwnGoal = cell === selectedPlayer.religion.goalCell;
+        if (getGoalReligion(cell) && !reachedOwnGoal) {
           showWrongGoalNotification(selectedPlayer.religion.destinationLabel);
           return;
         }
@@ -162,7 +171,13 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
         index === selectedIndex ? updatedPlayer : player
       );
       setPlayers(nextPlayers);
-      if (nextPlayers.every((player) => player.finished)) setFinished(true);
+      if (nextPlayers.every((player) => player.finished)) {
+        setFinished(true);
+      } else if (cell === 2 || cell === selectedPlayer.religion.goalCell) {
+        sfx.correct();
+      } else if (cell !== 3) {
+        sfx.tap();
+      }
     },
     [finished, gameOver, loseLife, maze, players, selectedIndex, selectedPlayer, showWrongGoalNotification, started]
   );
@@ -189,17 +204,12 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
       loseLife();
       return;
     }
-    if (cell >= 9 && cell <= 12) {
-      if (cell !== getGoalCell(selectedPlayer.religion.id)) {
-        showWrongGoalNotification(selectedPlayer.religion.destinationLabel);
-        return;
-      }
-    } else if (cell === 11) {
-      loseLife();
+    if (getGoalReligion(cell) && cell !== selectedPlayer.religion.goalCell) {
+      showWrongGoalNotification(selectedPlayer.religion.destinationLabel);
       return;
     }
 
-    const reachedOwnGoal = cell === getGoalCell(selectedPlayer.religion.id);
+    const reachedOwnGoal = cell === selectedPlayer.religion.goalCell;
     const updatedPlayer: Player = {
       ...selectedPlayer,
       position: target,
@@ -221,7 +231,13 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
       index === selectedIndex ? updatedPlayer : player
     );
     setPlayers(nextPlayers);
-    if (nextPlayers.every((player) => player.finished)) setFinished(true);
+    if (nextPlayers.every((player) => player.finished)) {
+      setFinished(true);
+    } else if (cell === 2 || cell === selectedPlayer.religion.goalCell) {
+      sfx.correct();
+    } else {
+      sfx.tap();
+    }
   };
 
   const resetGame = () => {
@@ -235,6 +251,7 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
     setLives(3);
     setShake(false);
     setNotification('');
+    setStartKey((key) => key + 1);
   };
 
   useEffect(() => {
@@ -267,14 +284,7 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
     let content = '';
     let bg = '#f5edd6';
     let border = '1px solid #c8a870';
-    const goalReligion =
-      cell === 9
-        ? RELIGIONS.find((religion) => religion.id === 'islam')
-        : cell === 10
-          ? RELIGIONS.find((religion) => religion.id === 'kristen')
-          : cell === 12
-            ? RELIGIONS.find((religion) => religion.id === 'hindu')
-            : undefined;
+    const goalReligion = getGoalReligion(cell);
 
     if (cell === 1) {
       bg = '#a07850';
@@ -341,13 +351,16 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
     >
       <div style={{ width: '100%', maxWidth: 440, background: '#fff8ec', borderRadius: 16, padding: 14, marginBottom: 14, boxSizing: 'border-box', boxShadow: '0 3px 10px rgba(160,120,80,0.18)' }}>
         <div style={{ color: '#7a5a34', fontSize: 14, fontWeight: 700, textAlign: 'center', marginBottom: 10 }}>
-          Tuntun tiga agama ke tempat ibadahnya
+          Antarkan keenam karakter ke tempat ibadah masing-masing
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8 }}>
           {players.map((player) => (
             <button
               key={player.religion.id}
-              onClick={() => setSelectedReligionId(player.religion.id)}
+              onClick={() => {
+                setSelectedReligionId(player.religion.id);
+                sfx.tap();
+              }}
               style={{
                 border: selectedReligionId === player.religion.id ? `3px solid ${player.religion.color}` : '2px solid #e4d7c3',
                 background: player.finished ? '#eaf7ed' : selectedReligionId === player.religion.id ? '#fff1d2' : '#fff',
@@ -369,18 +382,16 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
       </div>
 
       {!started && (
-        <div style={{ width: '100%', maxWidth: 440, background: '#fff8ec', borderRadius: 16, padding: '14px 20px', marginBottom: 16, textAlign: 'center', boxSizing: 'border-box' }}>
-          <div style={{ fontSize: 34 }}>🧕 👨 🧒</div>
-          <p style={{ color: '#7a5a34', fontSize: 14, margin: '8px 0 12px' }}>
-            Pilih karakter lalu klik kotak maze atau gunakan tombol arah untuk menuju tempat ibadahnya.
-          </p>
-          <button
-            onClick={() => setStarted(true)}
-            style={{ background: '#a07850', color: '#fff', border: 'none', borderRadius: 12, padding: '11px 28px', fontSize: 16, fontWeight: 700, cursor: 'pointer' }}
-          >
-            Mulai Maze
-          </button>
-        </div>
+        <GameStartOverlay
+          key={startKey}
+          icon="🧕👨‍🦱👩‍🦱🧒🧘🧑‍🦳"
+          title="Maze Kebiasaan Baik"
+          instructions="Pilih salah satu dari enam karakter, lalu gerakkan satu kotak per langkah dengan mengetuk kotak yang bersebelahan atau memakai tombol panah. Antarkan setiap karakter ke tempat ibadah yang sesuai. Hindari dinding dan rintangan agar nyawa tidak cepat habis."
+          onStart={() => {
+            setStarted(true);
+            sfx.tap();
+          }}
+        />
       )}
 
       <div style={{ width: '100%', maxWidth: 440, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#a07850', borderRadius: 14, padding: '10px 20px', marginBottom: 20, color: '#fff', boxShadow: '0 3px 10px rgba(160,120,80,0.4)', boxSizing: 'border-box' }}>
@@ -443,40 +454,43 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
       )}
 
       {gameOver && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(160,120,80,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div style={{ background: '#fff8ec', borderRadius: 20, padding: '36px 48px', textAlign: 'center', boxShadow: '0 8px 32px rgba(0,0,0,0.25)' }}>
-            <div style={{ fontSize: 48 }}>💔</div>
-            <h2 style={{ fontSize: 28, color: '#a07850', margin: '12px 0 6px', fontWeight: 800 }}>Nyawa Habis</h2>
-            <p style={{ color: '#7a5a34', fontSize: 16, marginBottom: 20 }}>
+        <GameResultOverlay label="Permainan maze gagal">
+            <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>💔</div>
+            <h2 style={{ margin: '0 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>Nyawa Habis</h2>
+            <p style={{ margin: '0 0 20px', color: '#7a5500' }}>
               Coba lagi dan pilih jalan yang benar.
             </p>
+            <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', marginBottom: 24 }}>
+              <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Saat Ini</div>
+              <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{points}</div>
+            </div>
             <button
               onClick={resetGame}
-              style={{ background: '#a07850', color: '#fff', border: 'none', borderRadius: 12, padding: '12px 36px', fontSize: 18, fontWeight: 700, cursor: 'pointer' }}
+              style={{ width: '100%', padding: '14px 0', background: '#ffc83d', color: '#5a3200', border: 'none', borderRadius: 14, fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(255,200,61,0.5)' }}
             >
               Ulangi
             </button>
-          </div>
-        </div>
+        </GameResultOverlay>
       )}
 
       {finished && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(160,120,80,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999 }}>
-          <div style={{ background: '#fff8ec', borderRadius: 20, padding: '36px 48px', textAlign: 'center', boxShadow: '0 8px 32px rgba(0,0,0,0.25)' }}>
-            <div style={{ fontSize: 48 }}>🕌 ⛪ 🛕</div>
-            <h2 style={{ fontSize: 28, color: '#a07850', margin: '12px 0 6px', fontWeight: 800 }}>Berhasil!</h2>
-            <p style={{ color: '#7a5a34', fontSize: 16, marginBottom: 20 }}>
-              Semua karakter sudah sampai ke tempat ibadahnya masing-masing!<br />
-              Poin kamu: <strong>{points}</strong>
+        <GameResultOverlay label="Permainan maze berhasil">
+            <div style={{ fontSize: 42 }}>🕌 ⛪ ⛪ 🛕 🏛️ 🏯</div>
+            <h2 style={{ margin: '12px 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>Berhasil!</h2>
+            <p style={{ margin: '0 0 20px', color: '#7a5500' }}>
+              Keenam karakter sudah sampai ke tempat ibadahnya masing-masing!<br />
             </p>
+            <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', marginBottom: 24 }}>
+              <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Akhir</div>
+              <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{points}</div>
+            </div>
             <button
               onClick={onComplete}
-              style={{ background: '#a07850', color: '#fff', border: 'none', borderRadius: 12, padding: '12px 36px', fontSize: 18, fontWeight: 700, cursor: 'pointer', boxShadow: '0 3px 10px rgba(160,120,80,0.4)' }}
+              style={{ width: '100%', padding: '14px 0', background: '#ffc83d', color: '#5a3200', border: 'none', borderRadius: 14, fontSize: '1.1rem', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(255,200,61,0.5)' }}
             >
-              Lanjut
+              Lanjut →
             </button>
-          </div>
-        </div>
+        </GameResultOverlay>
       )}
 
       <style>{`

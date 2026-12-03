@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { sfx } from '@/lib/sfx';
+import GameStartOverlay from '@/components/GameStartOverlay';
+import GameResultOverlay from '@/components/GameResultOverlay';
 
 interface BallCatchGameProps {
   onComplete: () => void;
@@ -28,6 +30,7 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
   const [finished, setFinished] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [lives, setLives] = useState(MAX_LIVES);
+  const [startKey, setStartKey] = useState(0);
   const arenaRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<FallingItem[]>([]);
   const basketXRef = useRef(50);
@@ -124,12 +127,13 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
 
   useEffect(() => {
     const handleKey = (event: KeyboardEvent) => {
+      if (!started || finished) return;
       if (event.key === 'ArrowLeft') moveBasket(-7);
       if (event.key === 'ArrowRight') moveBasket(7);
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [moveBasket]);
+  }, [finished, moveBasket, started]);
 
   const handleArenaPointer = (event: React.PointerEvent<HTMLDivElement>) => {
     const arena = arenaRef.current;
@@ -152,7 +156,8 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
     setFeedback('');
     setLives(MAX_LIVES);
     setFinished(false);
-    setStarted(true);
+    setStarted(false);
+    setStartKey((key) => key + 1);
   };
 
   return (
@@ -165,14 +170,18 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
         </div>
 
         {!started ? (
-          <div style={{ background: '#fff8ec', border: '3px solid #c8a870', borderRadius: 22, padding: '28px 20px', marginTop: 16, textAlign: 'center', boxShadow: '0 6px 18px rgba(160,120,80,.22)' }}>
-            <div style={{ fontSize: 64 }}>🏀<span style={{ fontSize: 54 }}>🧺</span></div>
-            <h2 style={{ color: '#8c6542', margin: '8px 0', fontSize: 26 }}>Tangkap Bola</h2>
-            <p style={{ color: '#7a5a34', lineHeight: 1.5 }}>Gerakkan keranjang untuk menangkap bola yang jatuh. Hindari bola merah agar nyawa tidak berkurang!</p>
-            <button onClick={() => { finishedRef.current = false; livesRef.current = MAX_LIVES; setLives(MAX_LIVES); setStarted(true); }} style={{ marginTop: 12, padding: '13px 34px', border: 0, borderRadius: 14, background: '#a07850', color: '#fff', fontSize: 17, fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 10px rgba(160,120,80,.35)' }}>
-              Mulai Game 🏀
-            </button>
-          </div>
+          <GameStartOverlay
+            key={startKey}
+            icon="🏀🧺"
+            title="Tangkap Bola"
+            instructions="Gerakkan keranjang dengan mouse, sentuhan, atau tombol kiri-kanan untuk menangkap bola basket. Hindari bola merah agar nyawa tidak berkurang. Kumpulkan poin sebanyak mungkin dalam 30 detik."
+            onStart={() => {
+              finishedRef.current = false;
+              livesRef.current = MAX_LIVES;
+              setLives(MAX_LIVES);
+              setStarted(true);
+            }}
+          />
         ) : (
           <>
             <div
@@ -198,20 +207,21 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
         )}
 
         {finished && (
-          <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(160,120,80,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(3px)' }}>
-            <div style={{ background: '#fff8ec', borderRadius: 20, padding: '36px 48px', textAlign: 'center', boxShadow: '0 8px 32px rgba(0,0,0,.25)', maxWidth: 360, width: 'calc(100% - 32px)', boxSizing: 'border-box' }}>
-              <div style={{ fontSize: 48 }}>{lives <= 0 ? '💔' : score >= 50 ? '🏆' : '⭐'}</div>
-              <h2 style={{ color: '#a07850', margin: '12px 0 6px', fontSize: 28, fontWeight: 800 }}>Selesai!</h2>
-              <p style={{ color: '#7a5a34', marginBottom: 20 }}>
+          <GameResultOverlay label={lives <= 0 ? 'Permainan gagal' : 'Permainan selesai'}>
+              <div style={{ fontSize: '3.5rem', marginBottom: 8 }}>{lives <= 0 ? '💔' : score >= 50 ? '🏆' : '⭐'}</div>
+              <h2 style={{ margin: '0 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>{lives <= 0 ? 'Nyawa Habis' : 'Selesai!'}</h2>
+              <p style={{ margin: '0 0 20px', color: '#7a5500' }}>
                 {lives <= 0 ? 'Nyawa habis!' : 'Waktu habis!'}<br />
-                Skor akhir: <strong>{score}</strong>
               </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <button onClick={reset} style={{ padding: '12px 28px', borderRadius: 12, border: '2px solid #a07850', background: '#fff', color: '#7a5a34', fontWeight: 800, cursor: 'pointer' }}>Coba Lagi</button>
-                <button onClick={onComplete} style={{ padding: '12px 28px', borderRadius: 12, border: 0, background: '#a07850', color: '#fff', fontWeight: 800, cursor: 'pointer', boxShadow: '0 3px 10px rgba(160,120,80,.4)' }}>Lanjut</button>
+              <div style={{ background: '#ffc83d', borderRadius: 16, padding: '14px 24px', marginBottom: 24 }}>
+                <div style={{ fontSize: '0.85rem', color: '#5a3200', fontWeight: 600, marginBottom: 2 }}>Skor Akhir</div>
+                <div style={{ fontSize: '2.8rem', fontWeight: 900, color: '#c43b00', lineHeight: 1 }}>{score}</div>
               </div>
-            </div>
-          </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <button onClick={reset} style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 0, background: '#fff', color: '#5a3200', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(140,94,60,0.25)' }}>Coba Lagi</button>
+                <button onClick={onComplete} style={{ width: '100%', padding: '14px 0', borderRadius: 14, border: 0, background: '#ffc83d', color: '#5a3200', fontWeight: 800, cursor: 'pointer', boxShadow: '0 4px 14px rgba(255,200,61,0.5)' }}>Lanjut →</button>
+              </div>
+          </GameResultOverlay>
         )}
       </div>
     </div>

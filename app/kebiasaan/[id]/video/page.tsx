@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { setVideoPlaying } from "@/lib/sound";
 import { useHabit } from "@/lib/useHabit";
 
 export default function VideoPage() {
@@ -12,6 +13,8 @@ export default function VideoPage() {
   if (!habit) notFound();
 
   const hasVideo = !!habit.video;
+
+  useEffect(() => () => setVideoPlaying(false), []);
 
   return (
     <>
@@ -42,8 +45,16 @@ export default function VideoPage() {
                 preload="metadata"
                 {...(habit.poster ? { poster: habit.poster } : {})}
                 src={habit.video}
-                onError={() => setVideoError(true)}
-                onEnded={() => setVideoWatched(true)}
+                onPlay={() => setVideoPlaying(true)}
+                onPause={() => setVideoPlaying(false)}
+                onError={() => {
+                  setVideoError(true);
+                  setVideoPlaying(false);
+                }}
+                onEnded={() => {
+                  setVideoPlaying(false);
+                  setVideoWatched(true);
+                }}
               >
                 Browser Anda tidak mendukung pemutaran video.
               </video>

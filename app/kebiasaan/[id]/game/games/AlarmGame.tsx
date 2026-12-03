@@ -34,6 +34,8 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
   const [lives, setLives] = useState(MAX_LIVES);
   const [timeLeft, setTimeLeft] = useState(GAME_DURATION);
   const [gameOver, setGameOver] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [startCountdown, setStartCountdown] = useState<number | null>(null);
   const [popScores, setPopScores] = useState<{ id: number; x: number; y: number; key: number }[]>([]);
   const [round, setRound] = useState(0);
 
@@ -42,6 +44,7 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
   const cellsRef = useRef<AlarmCell[]>(createInitialCells());
   const spawnTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startCountdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const initialSpawnRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const livesRef = useRef(MAX_LIVES);
   const gameOverRef = useRef(false);
@@ -77,6 +80,8 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
       setLives(livesRef.current);
       if (livesRef.current <= 0) {
         endGame();
+      } else {
+        sfx.wrong();
       }
     }
   }, [endGame]);
@@ -93,6 +98,7 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
     );
     cellsRef.current = nextCells;
     setCells(nextCells);
+    sfx.alarm();
 
     if (cellTimersRef.current[target.id]) clearTimeout(cellTimersRef.current[target.id]);
     const token = (cellTokensRef.current[target.id] ?? 0) + 1;
@@ -124,11 +130,31 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
     setPopScores(ps => [...ps, { id: cellId, x: rect.left + rect.width / 2, y: rect.top, key }]);
     setTimeout(() => setPopScores(ps => ps.filter(p => p.key !== key)), 700);
     setScore(s => s + 10);
+    sfx.correct();
+  }, []);
+
+  const beginCountdown = useCallback(() => {
+    if (startCountdownRef.current) clearInterval(startCountdownRef.current);
+    sfx.tap();
+    setStartCountdown(3);
+    let remaining = 3;
+    startCountdownRef.current = setInterval(() => {
+      remaining -= 1;
+      if (remaining === 0) {
+        if (startCountdownRef.current) clearInterval(startCountdownRef.current);
+        startCountdownRef.current = null;
+        setStartCountdown(null);
+        setStarted(true);
+        return;
+      }
+      setStartCountdown(remaining);
+    }, 1000);
   }, []);
 
   const retryGame = useCallback(() => {
     if (spawnTimerRef.current) clearInterval(spawnTimerRef.current);
     if (countdownRef.current) clearInterval(countdownRef.current);
+    if (startCountdownRef.current) clearInterval(startCountdownRef.current);
     if (initialSpawnRef.current) clearTimeout(initialSpawnRef.current);
     Object.values(cellTimersRef.current).forEach(clearTimeout);
     cellTimersRef.current = {};
@@ -143,11 +169,14 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
     setTimeLeft(GAME_DURATION);
     setGameOver(false);
     setPopScores([]);
+    setStarted(false);
     setRound((currentRound) => currentRound + 1);
-  }, []);
+    beginCountdown();
+  }, [beginCountdown]);
 
   // Countdown timer
   useEffect(() => {
+    if (!started || gameOver) return;
     countdownRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
@@ -161,10 +190,11 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
     return () => {
       if (countdownRef.current) clearInterval(countdownRef.current);
     };
-  }, [endGame, round]);
+  }, [endGame, gameOver, round, started]);
 
   // Spawn loop
   useEffect(() => {
+    if (!started || gameOver) return;
     // Initial spawn
     initialSpawnRef.current = setTimeout(spawnAlarm, 300);
     spawnTimerRef.current = setInterval(spawnAlarm, SPAWN_INTERVAL);
@@ -174,7 +204,11 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
       Object.values(cellTimersRef.current).forEach(clearTimeout);
       cellTokensRef.current = {};
     };
-  }, [spawnAlarm, round]);
+  }, [gameOver, round, spawnAlarm, started]);
+
+  useEffect(() => () => {
+    if (startCountdownRef.current) clearInterval(startCountdownRef.current);
+  }, []);
 
   const progressPct = (timeLeft / GAME_DURATION) * 100;
 
@@ -377,6 +411,74 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
             style={{ left: p.x, top: p.y }}
           >+10</span>
         ))}
+
+        {!started && !gameOver && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+            zIndex: 1000,
+            backdropFilter: 'blur(3px)',
+          }}>
+            <div style={{
+              background: '#fff6d6',
+              borderRadius: 28,
+              padding: '32px 28px',
+              textAlign: 'center',
+              boxShadow: '0 8px 48px rgba(0,0,0,0.25)',
+              maxWidth: 360,
+              width: '100%',
+            }}>
+              {startCountdown === null ? (
+                <>
+                  <div style={{ fontSize: '3.2rem', marginBottom: 8 }}>⏰</div>
+                  <h2 style={{ margin: '0 0 12px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>
+                    Cara Bermain
+                  </h2>
+                  <p style={{ margin: '0 0 20px', color: '#7a5500', lineHeight: 1.55 }}>
+                    Ketuk alarm sebelum waktu habis untuk mendapat 10 poin. Alarm terlewat mengurangi 1 nyawa. Raih poin tertinggi dalam 30 detik dengan 3 nyawa!
+                  </p>
+                  <button
+                    onClick={beginCountdown}
+                    style={{
+                      width: '100%',
+                      padding: '14px 0',
+                      borderRadius: 14,
+                      border: 'none',
+                      background: '#ffc83d',
+                      color: '#5a3200',
+                      fontSize: '1.1rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 14px rgba(255,200,61,0.5)',
+                    }}
+                  >
+                    Mulai
+                  </button>
+                </>
+              ) : (
+                <div
+                  key={startCountdown}
+                  style={{
+                    color: '#c43b00',
+                    fontSize: '6rem',
+                    fontWeight: 900,
+                    lineHeight: 1,
+                    animation: 'alarm-pop 0.3s ease-out',
+                  }}
+                  aria-live="assertive"
+                  aria-label={`Mulai dalam ${startCountdown}`}
+                >
+                  {startCountdown}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Game Over Overlay */}
         {gameOver && (
