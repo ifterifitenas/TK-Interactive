@@ -127,11 +127,14 @@ function PieceImg({
       style={{
         width: size,
         height: size,
+        "--piece-left": `${-col * 100}%`,
+        "--piece-top": `${-row * 100}%`,
         overflow: "hidden",
         position: "relative",
         flexShrink: 0,
         borderRadius: 4,
-      }}
+      } as React.CSSProperties}
+      className="puzzle-piece-image"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

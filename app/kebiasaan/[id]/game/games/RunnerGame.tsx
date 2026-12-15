@@ -318,6 +318,7 @@ export default function RunnerGame({ onComplete }: RunnerGameProps) {
       `}</style>
 
       <div
+        className="runner-game-shell"
         style={{
           display: 'flex',
           flexDirection: 'column',

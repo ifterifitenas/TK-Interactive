@@ -18,8 +18,8 @@ type FallingItem = {
 };
 
 const GAME_TIME = 30;
-const ARENA_HEIGHT = 520;
 const MAX_LIVES = 3;
+const BASKET_EDGE_PX = 56;
 
 export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
   const [started, setStarted] = useState(false);
@@ -41,7 +41,11 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
   const livesRef = useRef(MAX_LIVES);
 
   const updateBasket = useCallback((x: number) => {
-    const nextX = Math.max(8, Math.min(92, x));
+    const arenaWidth = arenaRef.current?.getBoundingClientRect().width;
+    const edge = arenaWidth
+      ? Math.min(24, Math.max(8, (BASKET_EDGE_PX / arenaWidth) * 100))
+      : 8;
+    const nextX = Math.max(edge, Math.min(100 - edge, x));
     basketXRef.current = nextX;
     setBasketX(nextX);
   }, []);
@@ -63,7 +67,7 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
       if (finishedRef.current) return;
       const item: FallingItem = {
         id: idRef.current++,
-        x: 8 + Math.random() * 84,
+        x: 10 + Math.random() * 80,
         y: -8,
         speed: 0.7 + Math.random() * 0.6,
         good: Math.random() > 0.2,
@@ -99,6 +103,7 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
         scoreRef.current += caughtGood * 10;
         setScore(scoreRef.current);
         setFeedback('🎯 Mantap! +10');
+        sfx.correct();
       }
       if (caughtBad) {
         scoreRef.current = Math.max(0, scoreRef.current - caughtBad * 10);
@@ -106,6 +111,7 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
         livesRef.current = Math.max(0, livesRef.current - caughtBad);
         setLives(livesRef.current);
         setFeedback(`❌ Bola merah! -${caughtBad} nyawa`);
+        sfx.wrong();
         if (livesRef.current <= 0) endGame();
       }
 
@@ -161,12 +167,16 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
   };
 
   return (
-    <div style={{ minHeight: '100%', background: 'linear-gradient(180deg, #f7f1df 0%, #fffaf0 58%, #edf7e8 100%)', padding: 16, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", color: '#5a4630' }}>
+    <div style={{ minHeight: '100%', background: 'linear-gradient(180deg, #f7f1df 0%, #fffaf0 58%, #edf7e8 100%)', padding: 'clamp(12px, 3vw, 16px)', fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", color: '#5a4630' }}>
       <div style={{ width: 'min(100%, 760px)', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#a07850', color: '#fff', border: '3px solid #7a5a34', borderRadius: 18, padding: '14px 20px', fontSize: 18, fontWeight: 800, boxShadow: '0 5px 0 #7a5a34' }}>
-          <span>🏆 Poin: {score}</span>
-          <span>{Array.from({ length: MAX_LIVES }, (_, i) => <span key={i} style={{ opacity: i < lives ? 1 : 0.2 }}>❤️ </span>)}</span>
-          <span>⏱️ {timeLeft}s</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', alignItems: 'center', gap: 8, background: '#a07850', color: '#fff', border: '3px solid #7a5a34', borderRadius: 18, padding: 'clamp(10px, 2.5vw, 14px) clamp(10px, 3vw, 20px)', fontSize: 'clamp(14px, 4vw, 18px)', fontWeight: 800, boxShadow: '0 5px 0 #7a5a34' }}>
+          <span style={{ whiteSpace: 'nowrap' }}>🏆 Poin: {score}</span>
+          <span style={{ display: 'flex', gap: 2, whiteSpace: 'nowrap' }}>
+            {Array.from({ length: MAX_LIVES }, (_, i) => (
+              <span key={i} style={{ opacity: i < lives ? 1 : 0.2 }}>❤️</span>
+            ))}
+          </span>
+          <span style={{ justifySelf: 'end', whiteSpace: 'nowrap' }}>⏱️ {timeLeft}s</span>
         </div>
 
         {!started ? (
@@ -180,6 +190,7 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
               livesRef.current = MAX_LIVES;
               setLives(MAX_LIVES);
               setStarted(true);
+              sfx.tap();
             }}
           />
         ) : (
@@ -188,21 +199,20 @@ export default function BallCatchGame({ onComplete }: BallCatchGameProps) {
               ref={arenaRef}
               onPointerMove={handleArenaPointer}
               onPointerDown={handleArenaPointer}
-              style={{ position: 'relative', height: ARENA_HEIGHT, marginTop: 14, overflow: 'hidden', border: '4px solid #c8a870', borderRadius: 20, background: 'linear-gradient(#e8f3cf 0 78%, #b9d48d 78%)', boxShadow: '0 5px 16px rgba(160,120,80,.28)', touchAction: 'none' }}
+              style={{ position: 'relative', width: '100%', height: 'clamp(320px, 58svh, 520px)', boxSizing: 'border-box', marginTop: 14, overflow: 'hidden', border: '4px solid #c8a870', borderRadius: 20, background: 'linear-gradient(#e8f3cf 0 78%, #b9d48d 78%)', boxShadow: '0 5px 16px rgba(160,120,80,.28)', touchAction: 'none' }}
             >
-              <div style={{ position: 'absolute', top: 22, right: 34, fontSize: 46 }}>☀️</div>
-              <div style={{ position: 'absolute', top: 32, left: 50, fontSize: 34, opacity: .55 }}>☁️</div>
+              <div style={{ position: 'absolute', top: 22, right: 24, fontSize: 'clamp(32px, 10vw, 46px)' }}>☀️</div>
+              <div style={{ position: 'absolute', top: 32, left: 28, fontSize: 'clamp(24px, 8vw, 34px)', opacity: .55 }}>☁️</div>
               {items.map((item) => (
-                <div key={item.id} style={{ position: 'absolute', left: `${item.x}%`, top: `${item.y}%`, transform: 'translate(-50%, -50%)', fontSize: 46 }}>
+                <div key={item.id} style={{ position: 'absolute', left: `${item.x}%`, top: `${item.y}%`, transform: 'translate(-50%, -50%)', fontSize: 'clamp(36px, 12vw, 46px)' }}>
                   {item.good ? '🏀' : '🔴'}
                 </div>
               ))}
-              <div style={{ position: 'absolute', left: `${basketX}%`, bottom: 16, transform: 'translateX(-50%)', fontSize: 78 }}>🧺</div>
-              <div style={{ position: 'absolute', bottom: 8, left: 0, right: 0, textAlign: 'center', color: '#718c45', fontSize: 16, fontWeight: 800 }}>
-                Geser keranjang dengan mouse, sentuhan, atau tombol kiri-kanan
-              </div>
+              <div style={{ position: 'absolute', left: `${basketX}%`, bottom: 12, transform: 'translateX(-50%)', fontSize: 'clamp(56px, 18vw, 78px)' }}>🧺</div>
             </div>
-            <p style={{ minHeight: 24, textAlign: 'center', color: '#7a5a34', fontWeight: 800 }}>{feedback || 'Tangkap bola sebanyak-banyaknya!'}</p>
+            <p style={{ minHeight: 40, margin: '10px 0 0', textAlign: 'center', color: '#7a5a34', fontSize: 'clamp(.85rem, 3.8vw, 1rem)', lineHeight: 1.35, fontWeight: 800 }}>
+              {feedback || 'Geser keranjang untuk menangkap bola.'}
+            </p>
           </>
         )}
 

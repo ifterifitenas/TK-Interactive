@@ -393,7 +393,7 @@ export default function GameRoulette({
                 style={{ backgroundColor: selectedOption.color }}
                 onClick={handleStartGame}
               >
-                MULAI MAIN GAME TAMBAHAN ▶
+                MULAI MAIN ▶
               </button>
               <button
                 type="button"

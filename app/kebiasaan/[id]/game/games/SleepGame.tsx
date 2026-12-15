@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { sfx } from '@/lib/sfx';
 import GameStartOverlay from '@/components/GameStartOverlay';
 import GameResultOverlay from '@/components/GameResultOverlay';
@@ -11,7 +12,7 @@ interface SleepGameProps {
 
 interface Item {
   id: number;
-  emoji: string;
+  image: string;
   label: string;
   isGood: boolean;
 }
@@ -26,14 +27,14 @@ interface Star {
 }
 
 const ALL_ITEMS: Omit<Item, 'id'>[] = [
-  { emoji: '🪥', label: 'Sikat Gigi', isGood: true },
-  { emoji: '🛏️', label: 'Bantal', isGood: true },
-  { emoji: '🧸', label: 'Boneka', isGood: true },
-  { emoji: '💧', label: 'Air Minum', isGood: true },
-  { emoji: '📱', label: 'HP', isGood: false },
-  { emoji: '🎮', label: 'Game Controller', isGood: false },
-  { emoji: '📺', label: 'TV', isGood: false },
-  { emoji: '☕', label: 'Kopi', isGood: false },
+  { image: '/sleep-toothbrush.png', label: 'Sikat Gigi', isGood: true },
+  { image: '/sleep-pillow.png', label: 'Bantal', isGood: true },
+  { image: '/sleep-teddy.png', label: 'Boneka', isGood: true },
+  { image: '/sleep-water.png', label: 'Air Minum', isGood: true },
+  { image: '/sleep-phone.png', label: 'HP', isGood: false },
+  { image: '/sleep-game.png', label: 'Game Controller', isGood: false },
+  { image: '/sleep-tv.png', label: 'TV', isGood: false },
+  { image: '/sleep-coffee.png', label: 'Kopi', isGood: false },
 ];
 
 function generateStars(count: number): Star[] {
@@ -177,9 +178,8 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
       const rect = container?.getBoundingClientRect();
       const containerWidth = rect?.width ?? window.innerWidth;
       const localX = rect ? clientX - rect.left : clientX;
-      const midpoint = containerWidth / 2;
-      const droppedRight = localX > midpoint + 40;
-      const droppedLeft = localX < midpoint - 40;
+      const droppedRight = localX > containerWidth * 0.68;
+      const droppedLeft = localX < containerWidth * 0.32;
 
       if (droppedRight) {
         handleResult(true);
@@ -364,7 +364,9 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
           letter-spacing: 1px;
         }
         .sleep-trash {
-          font-size: 3.5rem;
+          width: 3.5rem;
+          height: 3.5rem;
+          object-fit: contain;
           filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
         }
         .sleep-room {
@@ -439,10 +441,14 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
           transform: translate(-50%, -50%);
           filter: drop-shadow(0 4px 16px rgba(0,0,0,0.6));
         }
-        .sleep-item-emoji {
-          font-size: 4.5rem;
-          line-height: 1;
+        .sleep-item-image {
+          display: block;
+          width: clamp(88px, 12vw, 124px);
+          height: clamp(88px, 12vw, 124px);
+          object-fit: contain;
           filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+          user-select: none;
+          -webkit-user-drag: none;
         }
         .sleep-item-label {
           font-size: 0.82rem;
@@ -476,6 +482,50 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
           height: 40px;
           background: rgba(100,116,139,0.3);
           border-radius: 2px;
+        }
+        @media (min-width: 701px) {
+          .sleep-game-container {
+            min-height: 0;
+            height: clamp(440px, 52vw, 620px);
+            box-shadow: 0 12px 32px rgba(49,62,42,.16);
+          }
+          .sleep-header {
+            padding: clamp(16px, 2vw, 24px) clamp(24px, 4vw, 42px) 14px;
+          }
+          .sleep-score {
+            font-size: clamp(1.2rem, 2vw, 1.45rem);
+          }
+          .sleep-lives {
+            gap: 6px;
+            font-size: 1.5rem;
+          }
+          .sleep-progress {
+            font-size: 1.1rem;
+          }
+          .sleep-arena {
+            padding: 16px 24px 28px;
+          }
+          .sleep-trash {
+            width: clamp(3.8rem, 5vw, 4.8rem);
+            height: clamp(3.8rem, 5vw, 4.8rem);
+          }
+          .sleep-room-emoji {
+            font-size: clamp(3.8rem, 5vw, 4.8rem);
+          }
+          .sleep-zone-left-label {
+            font-size: clamp(.85rem, 1.2vw, 1rem);
+          }
+          .sleep-room-label {
+            font-size: clamp(.8rem, 1.1vw, .95rem);
+          }
+          .sleep-item-image {
+            width: clamp(112px, 10vw, 140px);
+            height: clamp(112px, 10vw, 140px);
+          }
+          .sleep-item-label {
+            font-size: .95rem;
+            padding: 4px 10px;
+          }
         }
       `}</style>
 
@@ -520,7 +570,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
           <div className="sleep-zone-divider sleep-zone-divider-right" />
           {/* Left zone: trash/discard */}
           <div className={`sleep-zone-left${dropFeedback?.side === "left" ? ` drop-${dropFeedback.type}` : ""}`}>
-            <div className="sleep-trash">📱</div>
+            <Image src="/sleep-phone.png" alt="" width={768} height={768} className="sleep-trash" draggable={false} />
             <div className="sleep-zone-left-label">Ganggu Tidur</div>
           </div>
 
@@ -541,7 +591,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
                 transition: 'opacity 0.15s',
               }}
             >
-              <span className="sleep-item-emoji">{currentItem.emoji}</span>
+              <Image src={currentItem.image} alt="" width={768} height={768} className="sleep-item-image" draggable={false} />
               <span className="sleep-item-label">{currentItem.label}</span>
             </div>
           )}
@@ -567,7 +617,7 @@ export default function SleepGame({ onComplete }: SleepGameProps) {
             className="sleep-drag-ghost"
             style={{ left: dragPos.x, top: dragPos.y }}
           >
-            <span className="sleep-item-emoji">{currentItem.emoji}</span>
+            <Image src={currentItem.image} alt="" width={768} height={768} className="sleep-item-image" draggable={false} />
             <span className="sleep-item-label">{currentItem.label}</span>
           </div>
         )}

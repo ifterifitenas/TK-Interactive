@@ -6,6 +6,7 @@ interface GameStartOverlayProps {
   icon: string;
   title: string;
   instructions: string;
+  onStartRequested?: () => void;
   onStart: () => void;
 }
 
@@ -13,6 +14,7 @@ export default function GameStartOverlay({
   icon,
   title,
   instructions,
+  onStartRequested,
   onStart,
 }: GameStartOverlayProps) {
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -87,7 +89,10 @@ export default function GameStartOverlay({
                 {instructions}
               </p>
               <button
-                onClick={() => setCountdown(3)}
+                onClick={() => {
+                  onStartRequested?.();
+                  setCountdown(3);
+                }}
                 style={{
                   width: '100%',
                   padding: '13px 24px',

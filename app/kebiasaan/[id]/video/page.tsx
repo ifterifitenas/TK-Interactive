@@ -28,7 +28,6 @@ export default function VideoPage() {
           <div className="video-sign">
             <span>Pulau {habit.id}: {habit.title}</span>
           </div>
-          <span className="video-sparkle" aria-hidden>✦</span>
         </header>
 
         <section className="video-content">

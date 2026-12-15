@@ -27,38 +27,45 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
   const [foods, setFoods] = useState(INITIAL_FOODS);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [feedback, setFeedback] = useState('Pilih makanan, lalu masukkan ke kelompoknya.');
+  const [feedback, setFeedback] = useState('Pilih makanan lalu ketuk kelompoknya, atau seret langsung ke kelompok yang tepat.');
   const [finished, setFinished] = useState(false);
   const [notification, setNotification] = useState('');
   const [started, setStarted] = useState(false);
   const [startKey, setStartKey] = useState(0);
+  const [dragOverType, setDragOverType] = useState<FoodType | null>(null);
   const sortedCount = INITIAL_FOODS.length - foods.length;
 
-  const sortFood = (type: FoodType) => {
-    if (!started || selectedId === null || finished) return;
-    const food = foods.find((item) => item.id === selectedId);
+  const sortFood = (type: FoodType, foodId: number | null = selectedId) => {
+    if (!started || foodId === null || finished) return;
+    const food = foods.find((item) => item.id === foodId);
     if (!food) return;
 
     if (food.type !== type) {
       setScore((value) => Math.max(0, value - 5));
       setFeedback('Coba lagi, pilih kelompok yang lain.');
       setNotification('Belum tepat. Coba lagi ya!');
+      setDragOverType(null);
+      sfx.wrong();
       return;
     }
 
-    const remaining = foods.filter((item) => item.id !== selectedId);
+    const remaining = foods.filter((item) => item.id !== foodId);
     setFoods(remaining);
     setSelectedId(null);
+    setDragOverType(null);
     setScore((value) => value + 10);
     setFeedback('✅ Benar! Makanan sudah dikelompokkan.');
+    sfx.correct();
     if (remaining.length === 0) setFinished(true);
   };
 
   const reset = () => {
+    sfx.tap();
     setFoods(INITIAL_FOODS);
     setSelectedId(null);
+    setDragOverType(null);
     setScore(0);
-    setFeedback('Pilih makanan, lalu masukkan ke kelompoknya.');
+    setFeedback('Pilih makanan lalu ketuk kelompoknya, atau seret langsung ke kelompok yang tepat.');
     setNotification('');
     setFinished(false);
     setStarted(false);
@@ -76,52 +83,102 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
   }, [notification]);
 
   return (
-    <div style={{ minHeight: '100%', background: 'linear-gradient(180deg, #f7f1df 0%, #fffaf0 58%, #edf7e8 100%)', padding: 18, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", color: '#5a4630' }}>
-      <div style={{ width: 'min(100%, 760px)', margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#a07850', color: '#fff', border: '3px solid #7a5a34', borderRadius: 18, padding: '14px 20px', fontWeight: 800, boxShadow: '0 5px 0 #7a5a34' }}>
-          <span style={{ fontSize: 20 }}>🥗 Sortir Makanan Sehat</span>
-          <span>⭐ {score}</span>
+    <div style={{ minHeight: '100%', background: 'linear-gradient(180deg, #f7f1df 0%, #fffaf0 58%, #edf7e8 100%)', padding: 'clamp(12px, 3vw, 18px)', fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", color: '#5a4630' }}>
+      <div style={{ width: 'min(100%, 760px)', margin: '0 auto', minWidth: 0 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', alignItems: 'center', gap: 8, background: '#a07850', color: '#fff', border: '3px solid #7a5a34', borderRadius: 18, padding: 'clamp(10px, 2.5vw, 14px) clamp(12px, 3vw, 20px)', fontWeight: 800, boxShadow: '0 5px 0 #7a5a34' }}>
+          <span style={{ minWidth: 0, fontSize: 'clamp(13px, 3.8vw, 20px)', lineHeight: 1.2 }}>🥗 Sortir Makanan Sehat</span>
+          <span style={{ whiteSpace: 'nowrap', fontSize: 'clamp(14px, 4vw, 18px)' }}>⭐ {score}</span>
         </div>
-        <div style={{ margin: '16px 0 8px', display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800 }}>
+        <div style={{ margin: 'clamp(12px, 3vw, 16px) 0 8px', display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'clamp(12px, 3.2vw, 13px)', fontWeight: 800 }}>
           <span>Progress sortir</span>
           <span>{sortedCount}/{INITIAL_FOODS.length}</span>
         </div>
-        <div style={{ height: 14, overflow: 'hidden', borderRadius: 99, background: '#eadfca', border: '2px solid #c8a870' }}>
+        <div style={{ height: 12, overflow: 'hidden', borderRadius: 99, background: '#eadfca', border: '2px solid #c8a870' }}>
           <div style={{ height: '100%', width: `${(sortedCount / INITIAL_FOODS.length) * 100}%`, background: '#a07850', transition: 'width .3s ease' }} />
         </div>
-        <p style={{ textAlign: 'center', minHeight: 24, margin: '12px 0', fontWeight: 700 }}>{selectedId === null ? feedback : 'Sekarang pilih kelompok yang tepat!'}</p>
+        <p style={{ textAlign: 'center', minHeight: 40, margin: '12px 0', padding: '0 4px', fontSize: 'clamp(.82rem, 3.6vw, .95rem)', lineHeight: 1.35, fontWeight: 700 }}>{selectedId === null ? feedback : 'Sekarang pilih kelompok yang tepat!'}</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: 12, margin: '16px 0 22px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, clamp(100px, 28vw, 150px)), 1fr))', gap: 'clamp(8px, 2.5vw, 12px)', margin: '16px 0 20px' }}>
           {foods.map((food) => (
             <button
               key={food.id}
-              onClick={() => started && setSelectedId(food.id)}
+              onClick={() => {
+                if (!started) return;
+                setSelectedId(food.id);
+                sfx.tap();
+              }}
+              draggable={started}
+              onDragStart={(event) => {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', String(food.id));
+                setSelectedId(food.id);
+                sfx.tap();
+              }}
+              onDragEnd={() => setDragOverType(null)}
               disabled={!started}
+              aria-pressed={selectedId === food.id}
               style={{
-                minHeight: 120,
+                width: '100%',
+                minWidth: 0,
+                minHeight: 'clamp(100px, 31vw, 130px)',
+                boxSizing: 'border-box',
+                padding: '8px 6px',
                 border: selectedId === food.id ? '4px solid #a07850' : '3px solid #c8a870',
-                borderRadius: 18,
+                borderRadius: 16,
                 background: selectedId === food.id ? '#fff1d2' : '#fff8ec',
                 color: '#5a4630',
                 cursor: started ? 'pointer' : 'default',
                 boxShadow: selectedId === food.id ? '0 5px 0 #7a5a34' : '0 3px 0 rgba(160,120,80,.2)',
                 transform: selectedId === food.id ? 'translateY(-5px) scale(1.03)' : 'none',
                 transition: 'transform .15s, box-shadow .15s, background .15s',
+                fontSize: 'clamp(14px, 3.8vw, 18px)',
               }}
             >
-              <span style={{ display: 'block', fontSize: 48 }}>{food.emoji}</span>
+              <span style={{ display: 'block', fontSize: 'clamp(34px, 11vw, 48px)', lineHeight: 1.1 }}>{food.emoji}</span>
               <strong>{food.label}</strong>
             </button>
           ))}
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 6 }}>
-          <button onClick={() => sortFood('fruit')} disabled={!started} style={{ minHeight: 150, border: '4px solid #e67e22', borderRadius: 24, background: 'linear-gradient(145deg, #fff8e8, #ffdca7)', color: '#9a4f0b', fontSize: 22, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: '0 6px 0 #c66d22', transition: 'transform .15s' }}>
-            <span style={{ display: 'block', fontSize: 46 }}>🍎🍌</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(8px, 2.5vw, 14px)', marginTop: 6 }}>
+          <button
+            onClick={() => sortFood('fruit')}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              setDragOverType('fruit');
+            }}
+            onDragLeave={() => setDragOverType(null)}
+            onDrop={(event) => {
+              event.preventDefault();
+              const foodId = Number(event.dataTransfer.getData('text/plain'));
+              if (Number.isInteger(foodId)) sortFood('fruit', foodId);
+              setDragOverType(null);
+            }}
+            disabled={!started}
+            style={{ width: '100%', minWidth: 0, minHeight: 'clamp(120px, 35vw, 150px)', boxSizing: 'border-box', padding: '10px 6px', border: dragOverType === 'fruit' ? '5px solid #e67e22' : '4px solid #e67e22', borderRadius: 'clamp(18px, 5vw, 24px)', background: 'linear-gradient(145deg, #fff8e8, #ffdca7)', color: '#9a4f0b', fontSize: 'clamp(15px, 4vw, 22px)', lineHeight: 1.2, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: dragOverType === 'fruit' ? '0 8px 0 #c66d22' : '0 6px 0 #c66d22', transform: dragOverType === 'fruit' ? 'translateY(-3px)' : 'none', transition: 'transform .15s, box-shadow .15s, border .15s' }}
+          >
+            <span style={{ display: 'block', fontSize: 'clamp(32px, 12vw, 46px)', lineHeight: 1.15 }}>🍎🍌</span>
             Buah-buahan
           </button>
-          <button onClick={() => sortFood('veggie')} disabled={!started} style={{ minHeight: 150, border: '4px solid #4caf50', borderRadius: 24, background: 'linear-gradient(145deg, #f4fff0, #bce8ae)', color: '#28752d', fontSize: 22, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: '0 6px 0 #36843c', transition: 'transform .15s' }}>
-            <span style={{ display: 'block', fontSize: 46 }}>🥦🥕</span>
+          <button
+            onClick={() => sortFood('veggie')}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              setDragOverType('veggie');
+            }}
+            onDragLeave={() => setDragOverType(null)}
+            onDrop={(event) => {
+              event.preventDefault();
+              const foodId = Number(event.dataTransfer.getData('text/plain'));
+              if (Number.isInteger(foodId)) sortFood('veggie', foodId);
+              setDragOverType(null);
+            }}
+            disabled={!started}
+            style={{ width: '100%', minWidth: 0, minHeight: 'clamp(120px, 35vw, 150px)', boxSizing: 'border-box', padding: '10px 6px', border: dragOverType === 'veggie' ? '5px solid #4caf50' : '4px solid #4caf50', borderRadius: 'clamp(18px, 5vw, 24px)', background: 'linear-gradient(145deg, #f4fff0, #bce8ae)', color: '#28752d', fontSize: 'clamp(15px, 4vw, 22px)', lineHeight: 1.2, fontWeight: 800, cursor: started ? 'pointer' : 'default', boxShadow: dragOverType === 'veggie' ? '0 8px 0 #36843c' : '0 6px 0 #36843c', transform: dragOverType === 'veggie' ? 'translateY(-3px)' : 'none', transition: 'transform .15s, box-shadow .15s, border .15s' }}
+          >
+            <span style={{ display: 'block', fontSize: 'clamp(32px, 12vw, 46px)', lineHeight: 1.15 }}>🥦🥕</span>
             Sayur-sayuran
           </button>
         </div>
@@ -154,8 +211,11 @@ export default function FoodSortGame({ onComplete }: FoodSortGameProps) {
             key={startKey}
             icon="🥗🍎"
             title="Sortir Makanan Sehat"
-            instructions="Pilih satu makanan, lalu masukkan ke kelompok buah-buahan atau sayur-sayuran yang sesuai. Jawaban benar mendapat 10 poin, sedangkan jawaban salah mengurangi 5 poin. Sortir semua makanan untuk menang."
-            onStart={() => setStarted(true)}
+            instructions="Pilih makanan lalu ketuk kelompoknya, atau seret makanan langsung ke kelompok buah-buahan atau sayur-sayuran. Jawaban benar mendapat 10 poin, sedangkan jawaban salah mengurangi 5 poin. Sortir semua makanan untuk menang."
+            onStart={() => {
+              setStarted(true);
+              sfx.tap();
+            }}
           />
         )}
       </div>

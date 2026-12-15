@@ -22,14 +22,13 @@ import SleepGame from "./games/SleepGame";
 // Game Tambahan
 import MorningRoutineGame from "./games/MorningRoutineGame";
 import WorshipGame from "./games/WorshipGame";
-import RunnerGame from "./games/RunnerGame";
-import CatchGame from "./games/CatchGame";
 import StudyQuizGame from "./games/StudyQuizGame";
 import HelpingGame from "./games/HelpingGame";
 import StarCountGame from "./games/StarCountGame";
 
 import GameRoulette from "./GameRoulette";
 import type { RouletteOption } from "./rouletteConfig";
+import styles from "./bonus-games.module.css";
 
 // ── Konfeti ───────────────────────────────────────────────────────────────────
 const CONFETTI_COLORS = ["#ffc83d","#f26d6d","#5cc26a","#4c8df6","#9b8cf0","#ff9f43","#fff"];
@@ -177,10 +176,6 @@ export default function GamePage() {
         return <MorningRoutineGame onComplete={onComplete} />;
       case "worship":
         return <WorshipGame onComplete={onComplete} />;
-      case "runner":
-        return <RunnerGame onComplete={onComplete} />;
-      case "catch":
-        return <CatchGame onComplete={onComplete} />;
       case "studyQuiz":
         return <StudyQuizGame onComplete={onComplete} />;
       case "helping":
@@ -221,7 +216,7 @@ export default function GamePage() {
   let topBarTitle = habit.title;
   let topBarSpeak = `Mainkan game utama ${habit.title}!`;
   if (stage === "roulette") {
-    topBarTitle = `🎡 Roulette Game: ${habit.title}`;
+    topBarTitle = `🎡 ${habit.title}`;
     topBarSpeak = "Game utama selesai! Putar roulette untuk mengundi game tambahanmu!";
   } else if (stage === "second_game") {
     topBarTitle = selectedBonusGame
@@ -233,7 +228,7 @@ export default function GamePage() {
   }
 
   return (
-    <div className="game-page">
+    <div className={`game-page ${styles.page}`}>
       <TopBar
         title={topBarTitle}
         back={`/kebiasaan/${habit.id}/video`}
@@ -315,10 +310,12 @@ export default function GamePage() {
                 {selectedBonusGame.description}
               </p>
             </div>
-            {renderBonusGameByKey(
-              selectedBonusGame.gameKey,
-              handleSecondGameComplete
-            )}
+            <div className="second-game-play-area">
+              {renderBonusGameByKey(
+                selectedBonusGame.gameKey,
+                handleSecondGameComplete
+              )}
+            </div>
           </div>
         )}
       </main>

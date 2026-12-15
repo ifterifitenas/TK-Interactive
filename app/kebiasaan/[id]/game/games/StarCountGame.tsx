@@ -42,28 +42,24 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
   const allReady = lightsOff.length === totalLights && starsClicked.length === totalStars;
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: '16px 12px' }}>
+    <div className="bonus-mini-game">
       <div
+        className="bonus-mini-card star-count-card"
         style={{
           background: 'linear-gradient(180deg, #182848 0%, #29487d 100%)',
-          borderRadius: 24,
-          padding: 24,
           border: '3px solid #3f6bc9',
           color: '#ffffff',
           boxShadow: '0 8px 24px rgba(24, 40, 72, 0.4)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: '1.4rem', color: '#ffde59', margin: 0 }}>
+        <div className="bonus-mini-header">
+          <h2 className="bonus-mini-title" style={{ color: '#ffde59' }}>
             🌙 Kamar Bintang Tidur Nyenyak
           </h2>
           <div
+            className="bonus-mini-progress star-count-progress"
             style={{
               background: 'rgba(255, 255, 255, 0.15)',
-              padding: '6px 14px',
-              borderRadius: 999,
-              fontWeight: 800,
-              fontSize: '0.9rem',
               color: '#fff',
             }}
           >
@@ -71,7 +67,7 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
           </div>
         </div>
 
-        <p style={{ textAlign: 'center', fontWeight: 800, minHeight: 24, color: '#d0e2ff', margin: '6px 0 16px' }}>
+        <p className="bonus-mini-feedback" style={{ color: '#d0e2ff' }}>
           {lightsOff.length < totalLights
             ? '1. Matikan lampu-lampu kamar agar ruangan redup dan tenang!'
             : !allReady
@@ -81,10 +77,10 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
 
         {/* Bagian Matikan Lampu */}
         <div style={{ marginBottom: 20 }}>
-          <strong style={{ fontSize: '0.95rem', color: '#ffd768', display: 'block', marginBottom: 8 }}>
+          <strong className="star-count-section-title" style={{ color: '#ffd768' }}>
             💡 Lampu Kamar (Ketuk untuk matikan):
           </strong>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+          <div className="bonus-mini-grid bonus-mini-grid-3 star-count-lights">
             {[
               { id: 1, label: 'Lampu Meja', emoji: '🛋️' },
               { id: 2, label: 'Lampu Utama', emoji: '💡' },
@@ -96,9 +92,8 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
                   key={light.id}
                   onClick={() => toggleLight(light.id)}
                   disabled={isOff || finished}
+                  className="bonus-mini-option star-count-light"
                   style={{
-                    padding: '14px 8px',
-                    borderRadius: 16,
                     border: isOff ? '2px solid rgba(255, 255, 255, 0.2)' : '3px solid #ffde59',
                     background: isOff ? 'rgba(0, 0, 0, 0.35)' : 'rgba(255, 222, 89, 0.2)',
                     color: isOff ? '#8aa2c8' : '#ffffff',
@@ -106,7 +101,6 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: 6,
                     transition: 'all 0.2s',
                   }}
                 >
@@ -124,21 +118,17 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
 
         {/* Bagian Langit & Bintang */}
         <div>
-          <strong style={{ fontSize: '0.95rem', color: '#ffd768', display: 'block', marginBottom: 8 }}>
+          <strong className="star-count-section-title" style={{ color: '#ffd768' }}>
             ⭐ Langit Malam (Ketuk semua bintang):
           </strong>
           <div
+            className="star-count-stars"
             style={{
-              height: 140,
               background: 'radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%)',
-              borderRadius: 18,
               border: '2px solid rgba(255, 255, 255, 0.2)',
               position: 'relative',
               overflow: 'hidden',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-around',
-              padding: '0 16px',
             }}
           >
             {[1, 2, 3, 4, 5].map((sId) => {
@@ -170,12 +160,9 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
 
         {allReady && (
           <div
+            className="bonus-mini-complete star-count-complete"
             style={{
-              marginTop: 20,
-              padding: 18,
-              textAlign: 'center',
               background: 'rgba(255, 255, 255, 0.12)',
-              borderRadius: 20,
               border: '2px solid #5cc26a',
             }}
           >
@@ -188,15 +175,10 @@ export default function StarCountGame({ onComplete }: StarCountGameProps) {
             </p>
             <button
               onClick={onComplete}
+              className="bonus-mini-next"
               style={{
-                padding: '12px 32px',
-                borderRadius: 999,
-                border: 0,
                 background: '#ffc83d',
                 color: '#5a3b00',
-                fontSize: '1.2rem',
-                fontWeight: 900,
-                cursor: 'pointer',
                 boxShadow: '0 4px 12px rgba(255, 200, 61, 0.4)',
               }}
             >

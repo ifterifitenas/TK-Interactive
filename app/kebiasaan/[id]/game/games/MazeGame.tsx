@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import Image from 'next/image';
 import { sfx } from '@/lib/sfx';
 import GameStartOverlay from '@/components/GameStartOverlay';
 import GameResultOverlay from '@/components/GameResultOverlay';
@@ -28,8 +30,8 @@ type Position = { row: number; col: number };
 type Religion = {
   id: 'islam' | 'kristen-protestan' | 'katolik' | 'hindu' | 'buddha' | 'konghucu';
   label: string;
-  character: string;
-  destination: string;
+  characterImage: string;
+  destinationImage: string;
   destinationLabel: string;
   color: string;
   goalCell: number;
@@ -43,12 +45,12 @@ type Player = {
 };
 
 const RELIGIONS: Religion[] = [
-  { id: 'islam', label: 'Islam', character: '🧕', destination: '🕌', destinationLabel: 'masjid', color: '#a07850', goalCell: 9 },
-  { id: 'kristen-protestan', label: 'Kristen Protestan', character: '👨‍🦱', destination: '⛪', destinationLabel: 'gereja Kristen Protestan', color: '#5579b8', goalCell: 10 },
-  { id: 'katolik', label: 'Katolik', character: '👩‍🦱', destination: '⛪', destinationLabel: 'gereja Katolik', color: '#7b61a8', goalCell: 11 },
-  { id: 'hindu', label: 'Hindu', character: '🧒', destination: '🛕', destinationLabel: 'pura', color: '#b45d75', goalCell: 12 },
-  { id: 'buddha', label: 'Buddha', character: '🧘', destination: '🏛️', destinationLabel: 'vihara', color: '#4c8b63', goalCell: 13 },
-  { id: 'konghucu', label: 'Konghucu', character: '🧑‍🦳', destination: '🏯', destinationLabel: 'klenteng', color: '#c77b32', goalCell: 14 },
+  { id: 'islam', label: 'Islam', characterImage: '/religion-islam.png', destinationImage: '/worship-masjid.png', destinationLabel: 'Masjid', color: '#a07850', goalCell: 9 },
+  { id: 'kristen-protestan', label: 'Kristen Protestan', characterImage: '/religion-protestan.png', destinationImage: '/worship-protestan.png', destinationLabel: 'Gereja Protestan', color: '#5579b8', goalCell: 10 },
+  { id: 'katolik', label: 'Katolik', characterImage: '/religion-katolik.png', destinationImage: '/worship-katolik.png', destinationLabel: 'Gereja Katolik', color: '#7b61a8', goalCell: 11 },
+  { id: 'hindu', label: 'Hindu', characterImage: '/religion-hindu.png', destinationImage: '/worship-pura.png', destinationLabel: 'Pura', color: '#b45d75', goalCell: 12 },
+  { id: 'buddha', label: 'Buddha', characterImage: '/religion-buddha.png', destinationImage: '/worship-vihara.png', destinationLabel: 'Vihara', color: '#4c8b63', goalCell: 13 },
+  { id: 'konghucu', label: 'Konghucu', characterImage: '/religion-konghucu.png', destinationImage: '/worship-klenteng.png', destinationLabel: 'Klenteng', color: '#c77b32', goalCell: 14 },
 ];
 
 const START_POSITIONS: Position[] = [
@@ -281,7 +283,7 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
 
   const renderCell = (cell: number, row: number, col: number) => {
     const player = players.find((item) => item.position.row === row && item.position.col === col);
-    let content = '';
+    let content: ReactNode = '';
     let bg = '#f5edd6';
     let border = '1px solid #c8a870';
     const goalReligion = getGoalReligion(cell);
@@ -294,18 +296,35 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
     } else if (cell === 3 && !player) {
       content = '🚧';
     } else if (goalReligion && !player) {
-      content = goalReligion.destination;
+      content = (
+        <Image
+          src={goalReligion.destinationImage}
+          alt=""
+          width={50}
+          height={50}
+          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+        />
+      );
       border = `2px solid ${goalReligion.color}`;
     }
 
     if (player) {
-      content = player.finished ? '✅' : player.religion.character;
+      content = player.finished ? '✅' : (
+        <Image
+          src={player.religion.characterImage}
+          alt=""
+          width={48}
+          height={52}
+          style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+        />
+      );
       bg = player.religion.id === selectedReligionId ? '#fce9b0' : '#fff8ec';
       border = `2px solid ${player.religion.color}`;
     }
 
     return (
       <div
+        className="maze-cell"
         key={`${row}-${col}`}
         onClick={() => handleMazeCellClick(row, col)}
         role="button"
@@ -316,7 +335,13 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
             handleMazeCellClick(row, col);
           }
         }}
-        aria-label={`Kotak baris ${row + 1}, kolom ${col + 1}`}
+        aria-label={
+          player
+            ? `${player.religion.label}${player.finished ? ' sudah sampai tujuan' : ''}`
+            : goalReligion
+            ? `Tujuan ${goalReligion.destinationLabel}`
+            : `Kotak baris ${row + 1}, kolom ${col + 1}`
+        }
         style={{
           width: 56,
           height: 56,
@@ -340,7 +365,6 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
   return (
     <div
       style={{
-        minHeight: '100vh',
         background: '#f5edd6',
         display: 'flex',
         flexDirection: 'column',
@@ -372,8 +396,10 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
               }}
               aria-pressed={selectedReligionId === player.religion.id}
             >
-              <span style={{ display: 'block', fontSize: 25 }}>
-                {player.religion.character} → {player.religion.destination}
+              <span style={{ display: 'flex', height: 44, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                <Image src={player.religion.characterImage} alt="" width={34} height={42} style={{ objectFit: 'contain' }} />
+                <span aria-hidden>→</span>
+                <Image src={player.religion.destinationImage} alt="" width={42} height={38} style={{ objectFit: 'contain' }} />
               </span>
               <span style={{ fontSize: 12 }}>{player.religion.label}{player.finished ? ' ✓' : ''}</span>
             </button>
@@ -384,7 +410,7 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
       {!started && (
         <GameStartOverlay
           key={startKey}
-          icon="🧕👨‍🦱👩‍🦱🧒🧘🧑‍🦳"
+          icon="🧘"
           title="Maze Kebiasaan Baik"
           instructions="Pilih salah satu dari enam karakter, lalu gerakkan satu kotak per langkah dengan mengetuk kotak yang bersebelahan atau memakai tombol panah. Antarkan setiap karakter ke tempat ibadah yang sesuai. Hindari dinding dan rintangan agar nyawa tidak cepat habis."
           onStart={() => {
@@ -396,7 +422,16 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
 
       <div style={{ width: '100%', maxWidth: 440, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#a07850', borderRadius: 14, padding: '10px 20px', marginBottom: 20, color: '#fff', boxShadow: '0 3px 10px rgba(160,120,80,0.4)', boxSizing: 'border-box' }}>
         <span style={{ fontSize: 14, fontWeight: 600 }}>
-          {selectedPlayer?.religion.character} ke {selectedPlayer?.religion.destinationLabel}
+          {selectedPlayer && (
+            <Image
+              src={selectedPlayer.religion.characterImage}
+              alt=""
+              width={32}
+              height={36}
+              style={{ objectFit: 'contain', verticalAlign: 'middle', marginRight: 6 }}
+            />
+          )}
+          {selectedPlayer?.religion.destinationLabel}
         </span>
         <span style={{ fontSize: 16, fontWeight: 700 }}>
           ❤️ {lives} &nbsp; ⭐ {points}
@@ -405,23 +440,42 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
 
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${COLS}, 56px)`,
-          gridTemplateRows: `repeat(${ROWS}, 56px)`,
-          gap: 2,
-          background: '#c8a870',
-          borderRadius: 12,
-          padding: 6,
-          boxShadow: '0 4px 16px rgba(160,120,80,0.35)',
-          animation: shake ? 'shake 0.4s ease' : 'none',
+          position: 'relative',
+          width: 'min(100%, 416px)',
+          aspectRatio: '1 / 1',
+          flex: 'none',
         }}
       >
-        {maze.map((row, rowIndex) => row.map((cell, colIndex) => renderCell(cell, rowIndex, colIndex)))}
+        <div
+          className="maze-board"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            display: 'grid',
+            gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`,
+            gap: 2,
+            background: '#c8a870',
+            borderRadius: 12,
+            padding: 6,
+            boxSizing: 'border-box',
+            boxShadow: '0 4px 16px rgba(160,120,80,0.35)',
+            animation: shake ? 'shake 0.4s ease' : 'none',
+          }}
+        >
+          {maze.map((row, rowIndex) => row.map((cell, colIndex) => renderCell(cell, rowIndex, colIndex)))}
+        </div>
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 440, marginTop: 14, fontSize: 12, color: '#7a5a34' }}>
         {RELIGIONS.map((religion) => (
-          <span key={religion.id}>{religion.character} → {religion.destination}</span>
+          <span key={religion.id} style={{ display: 'flex', alignItems: 'center' }}>
+            <Image src={religion.characterImage} alt="" width={24} height={28} style={{ objectFit: 'contain' }} />
+            <span aria-hidden>→</span>
+            <Image src={religion.destinationImage} alt="" width={30} height={26} style={{ objectFit: 'contain' }} />
+          </span>
         ))}
         <span>✨ +20</span>
         <span>🚧 mundur 2</span>
@@ -475,7 +529,18 @@ export default function MazeGame({ onComplete }: MazeGameProps) {
 
       {finished && (
         <GameResultOverlay label="Permainan maze berhasil">
-            <div style={{ fontSize: 42 }}>🕌 ⛪ ⛪ 🛕 🏛️ 🏯</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2 }}>
+              {RELIGIONS.map((religion) => (
+                <Image
+                  key={religion.id}
+                  src={religion.destinationImage}
+                  alt=""
+                  width={48}
+                  height={40}
+                  style={{ objectFit: 'contain' }}
+                />
+              ))}
+            </div>
             <h2 style={{ margin: '12px 0 6px', color: '#5a3200', fontSize: '1.6rem', fontWeight: 900 }}>Berhasil!</h2>
             <p style={{ margin: '0 0 20px', color: '#7a5500' }}>
               Keenam karakter sudah sampai ke tempat ibadahnya masing-masing!<br />

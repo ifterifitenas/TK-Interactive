@@ -27,7 +27,9 @@ export default function Home() {
           </div>
 
           <div className="greeting">
-            <span /> “Halo teman-teman! Ayo main bersama!” <SpeakButton text={WELCOME} auto={false} />
+            <span aria-hidden />
+            <span className="greeting-copy">“Halo teman-teman! Ayo main bersama!”</span>
+            <SpeakButton text={WELCOME} auto={false} />
           </div>
         </header>
 

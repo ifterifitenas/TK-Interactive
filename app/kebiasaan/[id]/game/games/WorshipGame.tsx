@@ -63,28 +63,24 @@ export default function WorshipGame({ onComplete }: WorshipGameProps) {
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: '16px 12px' }}>
+    <div className="bonus-mini-game">
       <div
+        className="bonus-mini-card"
         style={{
           background: '#fff',
-          borderRadius: 24,
-          padding: 22,
           border: '3px solid #a07850',
           boxShadow: '0 8px 24px rgba(160, 120, 80, 0.18)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ fontSize: '1.4rem', color: '#1f3a5f', margin: 0 }}>
+        <div className="bonus-mini-header">
+          <h2 className="bonus-mini-title" style={{ color: '#1f3a5f' }}>
             🕌 Kumpulkan Amalan Ibadah
           </h2>
           <div
+            className="bonus-mini-progress"
             style={{
               background: '#f5edd6',
               border: '2px solid #a07850',
-              padding: '6px 14px',
-              borderRadius: 999,
-              fontWeight: 800,
-              fontSize: '1rem',
               color: '#704f2c',
             }}
           >
@@ -92,22 +88,18 @@ export default function WorshipGame({ onComplete }: WorshipGameProps) {
           </div>
         </div>
 
-        <p style={{ textAlign: 'center', fontWeight: 800, minHeight: 24, color: '#314e74', margin: '8px 0 16px' }}>
+        <p className="bonus-mini-feedback" style={{ color: '#314e74' }}>
           {feedback}
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
+        <div className="bonus-mini-grid bonus-mini-grid-2">
           {deeds.map((deed) => (
             <button
               key={deed.id}
               onClick={() => tapDeed(deed)}
               disabled={deed.done || finished}
+              className="bonus-mini-option bonus-mini-option-horizontal"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                padding: '14px 16px',
-                borderRadius: 18,
                 border: deed.done
                   ? '3px solid #5cc26a'
                   : '3px solid #d3e3f5',
@@ -119,16 +111,15 @@ export default function WorshipGame({ onComplete }: WorshipGameProps) {
                 cursor: deed.done || finished ? 'default' : 'pointer',
                 opacity: deed.done ? 0.7 : 1,
                 textAlign: 'left',
-                transition: 'all 0.18s ease',
               }}
             >
-              <span style={{ fontSize: '2.4rem' }}>{deed.emoji}</span>
-              <div>
-                <strong style={{ display: 'block', fontSize: '0.95rem', color: '#2b405a' }}>
+              <span className="bonus-mini-option-emoji">{deed.emoji}</span>
+              <div className="bonus-mini-option-copy">
+                <strong className="bonus-mini-option-title" style={{ color: '#2b405a' }}>
                   {deed.title}
                 </strong>
                 {deed.done && (
-                  <span style={{ fontSize: '0.8rem', color: '#23883a', fontWeight: 800 }}>
+                  <span className="bonus-mini-option-done" style={{ color: '#23883a' }}>
                     ✓ Selesai
                   </span>
                 )}
@@ -139,12 +130,9 @@ export default function WorshipGame({ onComplete }: WorshipGameProps) {
 
         {finished && (
           <div
+            className="bonus-mini-complete"
             style={{
-              marginTop: 20,
-              padding: 18,
-              textAlign: 'center',
               background: '#e8f7ea',
-              borderRadius: 20,
               border: '3px solid #5cc26a',
             }}
           >
@@ -157,15 +145,10 @@ export default function WorshipGame({ onComplete }: WorshipGameProps) {
             </p>
             <button
               onClick={onComplete}
+              className="bonus-mini-next"
               style={{
-                padding: '12px 32px',
-                borderRadius: 999,
-                border: 0,
                 background: '#a07850',
                 color: '#fff',
-                fontSize: '1.2rem',
-                fontWeight: 900,
-                cursor: 'pointer',
                 boxShadow: '0 4px 12px rgba(160, 120, 80, 0.4)',
               }}
             >

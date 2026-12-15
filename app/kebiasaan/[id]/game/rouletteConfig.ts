@@ -10,8 +10,6 @@ export interface RouletteOption {
     | 'kuis'
     | 'morningRoutine'
     | 'worship'
-    | 'runner'
-    | 'catch'
     | 'studyQuiz'
     | 'helping'
     | 'starCount';
@@ -120,24 +118,6 @@ export const ROULETTE_BONUS_GAMES: Record<number, RouletteOption[]> = {
       gameKey: 'kuis',
       description: 'Tebak manfaat dan kegiatan olahraga yang membuat tubuh bugar!',
     },
-    {
-      id: 'h3-runner',
-      title: 'Lari & Lompat Rintangan',
-      shortLabel: 'Lari Rintangan',
-      emoji: '🏃',
-      color: '#ff7043',
-      gameKey: 'runner',
-      description: 'Bantu Bima lari melompati gadget dan tangkap bola olahraga!',
-    },
-    {
-      id: 'h3-runner2',
-      title: 'Bima Lari Sehat Ceria',
-      shortLabel: 'Lari Ceria',
-      emoji: '👟',
-      color: '#5cc26a',
-      gameKey: 'runner',
-      description: 'Tantangan lari aktif dan lincah agar badan makin kuat!',
-    },
   ],
 
   // 4: Makan Bergizi (Game Utama: FoodSortGame)
@@ -159,24 +139,6 @@ export const ROULETTE_BONUS_GAMES: Record<number, RouletteOption[]> = {
       color: '#42a5f5',
       gameKey: 'kuis',
       description: 'Pilih makanan yang baik dan sehat untuk gigi serta tubuh!',
-    },
-    {
-      id: 'h4-catch',
-      title: 'Keranjang Buah & Sayur',
-      shortLabel: 'Tangkap Buah',
-      emoji: '🧺',
-      color: '#f26d6d',
-      gameKey: 'catch',
-      description: 'Geser keranjang dan tangkap buah & sayuran sebanyak-banyaknya!',
-    },
-    {
-      id: 'h4-catch2',
-      title: 'Panen Makanan Kaya Vitamin',
-      shortLabel: 'Panen Vitamin',
-      emoji: '🥦',
-      color: '#26a69a',
-      gameKey: 'catch',
-      description: 'Kumpulkan brokoli dan wortel sehat, hindari permen manis!',
     },
   ],
 

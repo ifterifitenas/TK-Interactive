@@ -248,10 +248,15 @@ export default function CatchGame({ onComplete }: CatchGameProps) {
         .catch-game-container {
           position: relative;
           width: 100%;
-          height: min(700px, calc(100svh - 120px));
-          min-height: 520px;
+          max-width: 860px;
+          height: clamp(420px, calc(100svh - 260px), 680px);
+          min-height: 420px;
+          margin: 0 auto;
+          box-sizing: border-box;
           background: #ffe6e6;
           overflow: hidden;
+          border-radius: 20px;
+          box-shadow: 0 10px 24px rgba(90, 50, 50, 0.12);
           user-select: none;
           touch-action: none;
           font-family: sans-serif;
@@ -322,6 +327,8 @@ export default function CatchGame({ onComplete }: CatchGameProps) {
         .catch-overlay {
           position: absolute;
           inset: 0;
+          box-sizing: border-box;
+          padding: 16px;
           background: rgba(0,0,0,0.55);
           display: flex;
           flex-direction: column;
@@ -333,7 +340,9 @@ export default function CatchGame({ onComplete }: CatchGameProps) {
         .catch-overlay-card {
           background: white;
           border-radius: 20px;
-          padding: 32px 40px;
+          width: min(420px, 100%);
+          box-sizing: border-box;
+          padding: clamp(20px, 4vw, 32px) clamp(16px, 5vw, 40px);
           text-align: center;
           box-shadow: 0 8px 32px rgba(0,0,0,0.25);
         }
@@ -372,10 +381,31 @@ export default function CatchGame({ onComplete }: CatchGameProps) {
         }
         .catch-instructions {
           text-align: center;
-          font-size: 11px;
+          font-size: clamp(0.7rem, 2.2vw, 0.8rem);
           color: #a33;
-          padding: 2px 8px;
+          padding: 5px 8px;
           background: #ffd5d5;
+        }
+        @media (max-width: 500px) {
+          .catch-game-container {
+            border-radius: 16px;
+          }
+          .catch-hud {
+            padding: 8px 10px;
+            font-size: 13px;
+          }
+          .catch-basket {
+            font-size: 24px;
+          }
+          .catch-basket-label {
+            font-size: 10px;
+          }
+          .catch-overlay-card h2 {
+            font-size: 1.4rem;
+          }
+          .catch-overlay-card p {
+            font-size: 1rem;
+          }
         }
       `}</style>
 

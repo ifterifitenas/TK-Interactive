@@ -298,12 +298,11 @@ export default function AlarmGame({ onComplete }: AlarmGameProps) {
       `}</style>
 
       <div style={{
-        minHeight: '100vh',
         background: '#fff6d6',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        padding: '0 0 32px 0',
+        padding: '0 0 16px',
         fontFamily: "'Segoe UI', system-ui, sans-serif",
       }}>
 

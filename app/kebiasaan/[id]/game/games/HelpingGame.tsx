@@ -63,28 +63,24 @@ export default function HelpingGame({ onComplete }: HelpingGameProps) {
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: '16px 12px' }}>
+    <div className="bonus-mini-game">
       <div
+        className="bonus-mini-card"
         style={{
           background: '#fff',
-          borderRadius: 24,
-          padding: 22,
           border: '3px solid #9b8cf0',
           boxShadow: '0 8px 24px rgba(155, 140, 240, 0.18)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ fontSize: '1.4rem', color: '#1f3a5f', margin: 0 }}>
+        <div className="bonus-mini-header">
+          <h2 className="bonus-mini-title" style={{ color: '#1f3a5f' }}>
             🤗 Sahabat yang Baik Hati
           </h2>
           <div
+            className="bonus-mini-progress"
             style={{
               background: '#eeeaff',
               border: '2px solid #9b8cf0',
-              padding: '6px 14px',
-              borderRadius: 999,
-              fontWeight: 800,
-              fontSize: '1rem',
               color: '#6552cc',
             }}
           >
@@ -92,22 +88,18 @@ export default function HelpingGame({ onComplete }: HelpingGameProps) {
           </div>
         </div>
 
-        <p style={{ textAlign: 'center', fontWeight: 800, minHeight: 24, color: '#314e74', margin: '8px 0 16px' }}>
+        <p className="bonus-mini-feedback" style={{ color: '#314e74' }}>
           {feedback}
         </p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="bonus-mini-grid bonus-mini-list">
           {acts.map((act) => (
             <button
               key={act.id}
               onClick={() => tapAct(act)}
               disabled={act.helped || finished}
+              className="bonus-mini-option bonus-mini-option-horizontal"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                padding: '12px 16px',
-                borderRadius: 18,
                 border: act.helped
                   ? '3px solid #5cc26a'
                   : '3px solid #d3e3f5',
@@ -119,20 +111,19 @@ export default function HelpingGame({ onComplete }: HelpingGameProps) {
                 cursor: act.helped || finished ? 'default' : 'pointer',
                 opacity: act.helped ? 0.7 : 1,
                 textAlign: 'left',
-                transition: 'all 0.18s ease',
               }}
             >
-              <span style={{ fontSize: '2.4rem', flexShrink: 0 }}>{act.emoji}</span>
-              <div style={{ flex: 1 }}>
-                <strong style={{ display: 'block', fontSize: '1rem', color: '#2b405a' }}>
+              <span className="bonus-mini-option-emoji">{act.emoji}</span>
+              <div className="bonus-mini-option-copy">
+                <strong className="bonus-mini-option-title" style={{ color: '#2b405a' }}>
                   {act.title}
                 </strong>
-                <span style={{ fontSize: '0.85rem', color: '#6882a1' }}>
+                <span className="bonus-mini-option-description" style={{ color: '#6882a1' }}>
                   {act.desc}
                 </span>
               </div>
               {act.helped && (
-                <span style={{ fontSize: '1.1rem', color: '#23883a', fontWeight: 900 }}>
+                <span className="bonus-mini-option-done" style={{ color: '#23883a' }}>
                   ✓
                 </span>
               )}
@@ -142,12 +133,9 @@ export default function HelpingGame({ onComplete }: HelpingGameProps) {
 
         {finished && (
           <div
+            className="bonus-mini-complete"
             style={{
-              marginTop: 20,
-              padding: 18,
-              textAlign: 'center',
               background: '#e8f7ea',
-              borderRadius: 20,
               border: '3px solid #5cc26a',
             }}
           >
@@ -160,15 +148,10 @@ export default function HelpingGame({ onComplete }: HelpingGameProps) {
             </p>
             <button
               onClick={onComplete}
+              className="bonus-mini-next"
               style={{
-                padding: '12px 32px',
-                borderRadius: 999,
-                border: 0,
                 background: '#9b8cf0',
                 color: '#fff',
-                fontSize: '1.2rem',
-                fontWeight: 900,
-                cursor: 'pointer',
                 boxShadow: '0 4px 12px rgba(155, 140, 240, 0.4)',
               }}
             >

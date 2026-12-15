@@ -162,7 +162,7 @@ export default function IslandCarousel() {
           <Chevron dir="left" />
         </button>
         <button className="listen-btn" onClick={() => speak(cur.title)} aria-label="Dengar cerita"><span aria-hidden>🔊</span><strong>DENGAR CERITA</strong></button>
-        <button className="btn btn-yellow big play-btn" aria-disabled={curLocked} onClick={() => open(index)}><span aria-hidden>▶</span> Main Sekarang</button>
+        <button className="btn btn-yellow big play-btn" aria-disabled={curLocked} onClick={() => open(index)}><span aria-hidden>▶</span> Main</button>
         <button className="round-nav" onClick={() => { sfx.tap(); go(index + 1); }} disabled={index === last} aria-label="Pulau berikutnya">
           <Chevron dir="right" />
         </button>

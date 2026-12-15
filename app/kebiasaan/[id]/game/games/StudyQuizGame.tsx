@@ -64,28 +64,24 @@ export default function StudyQuizGame({ onComplete }: StudyQuizGameProps) {
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: '0 auto', padding: '16px 12px' }}>
+    <div className="bonus-mini-game">
       <div
+        className="bonus-mini-card"
         style={{
           background: '#fff',
-          borderRadius: 24,
-          padding: 22,
           border: '3px solid #4c8df6',
           boxShadow: '0 8px 24px rgba(76, 141, 246, 0.18)',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h2 style={{ fontSize: '1.4rem', color: '#1f3a5f', margin: 0 }}>
+        <div className="bonus-mini-header">
+          <h2 className="bonus-mini-title" style={{ color: '#1f3a5f' }}>
             🎒 Siapkan Alat Belajar
           </h2>
           <div
+            className="bonus-mini-progress"
             style={{
               background: '#e3eeff',
               border: '2px solid #4c8df6',
-              padding: '6px 14px',
-              borderRadius: 999,
-              fontWeight: 800,
-              fontSize: '1rem',
               color: '#1a5bc2',
             }}
           >
@@ -93,24 +89,18 @@ export default function StudyQuizGame({ onComplete }: StudyQuizGameProps) {
           </div>
         </div>
 
-        <p style={{ textAlign: 'center', fontWeight: 800, minHeight: 24, color: '#314e74', margin: '8px 0 16px' }}>
+        <p className="bonus-mini-feedback" style={{ color: '#314e74' }}>
           {feedback}
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+        <div className="bonus-mini-grid bonus-mini-grid-3">
           {items.map((item) => (
             <button
               key={item.id}
               onClick={() => tapItem(item)}
               disabled={item.collected || finished}
+              className="bonus-mini-option"
               style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 6,
-                padding: '16px 8px',
-                borderRadius: 20,
                 border: item.collected
                   ? '3px solid #5cc26a'
                   : '3px solid #d3e3f5',
@@ -122,22 +112,19 @@ export default function StudyQuizGame({ onComplete }: StudyQuizGameProps) {
                 cursor: item.collected || finished ? 'default' : 'pointer',
                 opacity: item.collected ? 0.65 : 1,
                 transform: item.collected ? 'scale(0.96)' : 'none',
-                transition: 'all 0.18s ease',
               }}
             >
-              <span style={{ fontSize: '2.8rem' }}>{item.emoji}</span>
+              <span className="bonus-mini-option-emoji">{item.emoji}</span>
               <span
+                className="bonus-mini-option-title"
                 style={{
-                  fontSize: '0.9rem',
-                  fontWeight: 800,
                   color: item.collected ? '#23883a' : '#2b405a',
-                  textAlign: 'center',
                 }}
               >
                 {item.name}
               </span>
               {item.collected && (
-                <span style={{ fontSize: '0.85rem', color: '#23883a', fontWeight: 900 }}>
+                <span className="bonus-mini-option-done" style={{ color: '#23883a' }}>
                   ✓ DI TAS
                 </span>
               )}
@@ -147,12 +134,9 @@ export default function StudyQuizGame({ onComplete }: StudyQuizGameProps) {
 
         {finished && (
           <div
+            className="bonus-mini-complete"
             style={{
-              marginTop: 20,
-              padding: 18,
-              textAlign: 'center',
               background: '#e8f7ea',
-              borderRadius: 20,
               border: '3px solid #5cc26a',
             }}
           >
@@ -165,15 +149,10 @@ export default function StudyQuizGame({ onComplete }: StudyQuizGameProps) {
             </p>
             <button
               onClick={onComplete}
+              className="bonus-mini-next"
               style={{
-                padding: '12px 32px',
-                borderRadius: 999,
-                border: 0,
                 background: '#4c8df6',
                 color: '#fff',
-                fontSize: '1.2rem',
-                fontWeight: 900,
-                cursor: 'pointer',
                 boxShadow: '0 4px 12px rgba(76, 141, 246, 0.4)',
               }}
             >
