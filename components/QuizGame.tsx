@@ -91,7 +91,7 @@ function GameTrueFalse({
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const choose = (val: boolean) => {
-    if (answered !== null) return;
+    if (answered === q.answer) return;
     setAnswered(val);
     if (val === q.answer) {
       sfx.clap();              // tepuk tangan saat menang
@@ -119,7 +119,7 @@ function GameTrueFalse({
           className={`game-tf-btn benar ${answered === true ? (q.answer === true ? "right" : "wrong") : ""}`}
           style={answered === true && q.answer === true ? { borderColor: color, background: `${color}22` } : {}}
           onClick={() => choose(true)}
-          disabled={answered !== null}
+          disabled={answered === q.answer}
         >
           ✅ Benar
         </button>
@@ -127,7 +127,7 @@ function GameTrueFalse({
           className={`game-tf-btn salah ${answered === false ? (q.answer === false ? "right" : "wrong") : ""}`}
           style={answered === false && q.answer === false ? { borderColor: color, background: `${color}22` } : {}}
           onClick={() => choose(false)}
-          disabled={answered !== null}
+          disabled={answered === q.answer}
         >
           ❌ Salah
         </button>
@@ -456,10 +456,13 @@ export default function QuizGame({
       setReaction((r) => ({ mood: "happy", n: r.n + 1 }));
       setTimeout(() => {
         if (last) {
-          // Tampilkan pop-up menang, bukan langsung pindah halaman
           sfx.completion();
           speak("Kamu hebat! Semua soal berhasil!");
-          setShowWin(true);
+          if (onComplete) {
+            onComplete();
+          } else {
+            setShowWin(true);
+          }
         } else {
           setI((x) => x + 1);
           setWrongCount(0);

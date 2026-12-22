@@ -134,13 +134,13 @@ export default function GamePage() {
 
   // Selesai Game Tambahan -> Tampilkan popup reward DI ATAS (tanpa unmount game)
   const handleSecondGameComplete = () => {
+    complete(habit.id);
     setShowWinPopup(true);
     setTimeout(() => sfx.clap(), 100);
   };
 
   // Dari popup reward -> lanjut ke materi/habit berikutnya
   const handleGoNext = () => {
-    complete(habit.id);
     if (habit.id < TOTAL) {
       router.push(`/kebiasaan/${habit.id + 1}/video`);
     } else {

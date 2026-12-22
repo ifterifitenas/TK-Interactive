@@ -210,11 +210,14 @@ export default function PuzzleGame({
       setPuzzle({ board: nb, sidebar: ns });
 
       if (ns.length === 0) {
-        // Tampilkan pop-up menang setelah animasi selesai
         setTimeout(() => {
           sfx.completion();
           speak("Hore! Puzzle selesai! Kamu hebat sekali!");
-          setShowWin(true);
+          if (onComplete) {
+            onComplete();
+          } else {
+            setShowWin(true);
+          }
         }, 600);
       }
     } else {
